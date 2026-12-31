@@ -1,0 +1,51 @@
+BIRTHDAY GAME: KAISE BANAYE AUR BHEJE
+
+Kya hai: ek chhota game jisme tumhare dost ka chehra cake khata hai aur hari
+mirch se bachta hai. Aakhir mein birthday screen aati hai: naam, photo, tumhari
+line. Haar jaaye tab bhi.
+
+BANANA (kareeb 2 minute)
+1. game.html kholo.
+   Computer par: double click.
+   Android par: Files app mein file dabao, Chrome chuno.
+   iPhone par: file se nahi banega, neeche "iPhone ka sach" padho.
+2. Dost ka naam likho. Photo chuno, chehra gole mein lao (khiskao, bada karo).
+   Photo nahi hai to chhod do, hasta chehra lag jayega.
+3. Uske liye do line likho, ya teen mein se ek chuno. Apna naam likho.
+4. "Game banao" dabao. "Pehle khud khel kar dekho" se ek baar jaanch lo.
+5. "File download karo" dabao. File Downloads mein milegi, naam kuch aisa:
+   Birthday-Game-Golu.html
+
+BHEJNA
+WhatsApp mein chat kholo, attach (clip ya +), Document, phir ye file chuno.
+Ye LINK nahi hai, FILE hai. Photo ya video ki tarah chat mein nahi khulegi.
+
+DOST KE PHONE MEIN
+Android: file dabaye. Poochhe to Chrome chune, phir "Khelo".
+   "HTML Viewer" chunega to game nahi chalega, sirf birthday card dikhega.
+   Poochhe hi nahi: Files app, Downloads ya WhatsApp Documents, file dabaye,
+   "Open with", Chrome.
+Computer: double click.
+
+IPHONE KA SACH
+iPhone file ka sirf preview dikhata hai, aur preview mein game nahi chalta.
+Isliye wahan birthday card ke liye alag jagah rakhi hai: photo, naam, tumhari
+line. Game khelna ho to teen raaste:
+1. Maker page online ho to: iPhone ke Safari mein wo page kholo, sabse neeche
+   "Mujhe game file mili hai, kholo" dabao, file chuno. (WhatsApp ki file pehle
+   Share, "Save to Files" se save karo.)
+2. "Documents" naam ki app (Readdle) mein file kholo.
+3. Kisi Android phone ya computer par kholo.
+
+SURPRISE KA TIP: kisi iPhone wale ko bhejne se pehle raasta 1 khud try karo.
+
+PHOTO KAHAN JAATI HAI
+Kahin nahi. Game internet use nahi karta. Photo us file ke andar rehti hai jo
+tum bhejte ho, to jise file milegi use photo bhi milegi.
+
+BADALNA HO TO
+game.html ko Claude mein daalo aur bolo: "mirchi ki jagah karela kar do" ya
+"game 45 second ka kar do". File mein "YAHAN SE BADLO" wali lines dekho.
+
+Awaaz: Kenney Interface Sounds, CC0, kenney.nl
+Banaya: AI Bana Dega

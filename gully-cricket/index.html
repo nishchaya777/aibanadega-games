@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#D8683C">
+<title>Gully Cricket</title>
+<style>
+:root { --wall: #D8683C; --dark: #B34E27; --chalk: #FFF6E6; --ink: #3B1512; --sun: #FFC83D; --teal: #12606A; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--wall); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { font: 700 16px/1.25 ui-rounded, "Arial Rounded MT Bold", "Baloo 2", "Noto Sans Devanagari", system-ui, sans-serif; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; cursor: pointer; border-radius: 16px; min-height: 48px; padding: 10px 18px; background: var(--sun); touch-action: manipulation; }
+button:active { transform: translateY(2px); }
+button.soft { background: #F3DFC3; }
+button.teal { background: var(--teal); color: var(--chalk); }
+:focus-visible { outline: 4px solid var(--teal); outline-offset: 2px; }
+[hidden] { display: none !important; }
+#field { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+#board { position: fixed; left: 50%; top: max(8px, env(safe-area-inset-top)); transform: translateX(-50%); width: min(96vw, 620px); background: var(--ink); color: var(--chalk); border-radius: 16px; padding: 8px 14px 9px; pointer-events: none; }
+#board .top, #board .low { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+#score { font-size: 30px; line-height: 1; color: var(--sun); white-space: nowrap; }
+#need { font-size: 17px; white-space: nowrap; }
+#board .low { font-size: 15px; margin-top: 5px; }
+#batters, #bowling { flex: 0 1 auto; }
+#quit { position: fixed; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); min-height: 44px; padding: 6px 14px; font-size: 14px; background: #3B1512B8; color: var(--chalk); }
+#say { position: fixed; left: 50%; top: 57%; width: min(94vw, 600px); transform: translate(-50%, -50%) rotate(-3deg); text-align: center; pointer-events: none; }
+#say b { display: inline-block; font-size: clamp(38px, 11vw, 62px); line-height: 1; background: var(--sun); padding: 8px 20px 10px; border-radius: 14px; }
+#say.bad b { background: var(--ink); color: var(--chalk); }
+#say span { display: table; margin: 6px auto 0; font-size: 18px; background: var(--chalk); padding: 6px 14px; border-radius: 12px; max-width: 100%; overflow-wrap: anywhere; }
+
+@media (max-height: 520px) {
+  #board { padding: 5px 14px 6px; border-radius: 13px; }
+  #score { font-size: 25px; } #need { font-size: 16px; } #board .low { margin-top: 2px; }
+  #say { top: 63%; } #say b { font-size: clamp(30px, 11vh, 46px); padding: 5px 16px 7px; } #say span { margin-top: 4px; padding: 4px 12px; font-size: 17px; }
+  #quit { min-height: 40px; }
+}
+.sheet { position: fixed; inset: 0; overflow-y: auto; display: flex; padding: 14px; background: #3B151280; }
+.card { margin: auto; width: min(100%, 460px); background: var(--chalk); border-radius: 26px; padding: 18px; }
+h1 { font-size: 34px; line-height: 1.02; }
+.card p { font-weight: 600; margin-top: 6px; }
+label { display: block; font-size: 15px; margin: 12px 0 5px; }
+input { width: 100%; height: 46px; border: 3px solid #E5C9A4; border-radius: 13px; background: #fff; padding: 0 12px; font-size: 17px; user-select: text; -webkit-user-select: text; }
+input:focus { border-color: var(--teal); outline: none; }
+input::placeholder { color: #8A6A58; font-weight: 500; }
+#names { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.go { width: 100%; font-size: 23px; min-height: 58px; margin-top: 12px; }
+#from { background: var(--sun); border-radius: 12px; padding: 7px 12px; }
+#total { font-size: 60px; line-height: 1; margin-top: 8px; color: var(--wall); }
+#list { list-style: none; padding: 0; margin: 10px 0 2px; }
+#list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 2px dashed #E5C9A4; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.row button { font-size: 15px; padding: 8px; }
+</style>
+</head>
+<body>
+<canvas id="field" aria-label="Gully cricket ka maidan. Ball chalk ki line par aaye tab tap karo ya Space dabao."></canvas>
+
+<div id="board" hidden>
+  <div class="top"><span id="score"></span><span id="need"></span></div>
+  <div class="low"><span id="batters" class="cut"></span><span id="bowling" class="cut"></span></div>
+</div>
+<div id="say" role="status" hidden><b></b><span></span></div>
+<button id="quit" hidden>Naam badlo</button>
+
+<div id="start" class="sheet">
+  <form class="card" autocomplete="off">
+    <h1>Gully Cricket</h1>
+    <p id="from" hidden>Dost ne apni team bheji hai. Seedha khelo!</p>
+    <label for="gully">Gully ka naam</label>
+    <input id="gully" maxlength="60" placeholder="Jaise: Pipal Wali Gully" enterkeyhint="next">
+    <label>Doston ke naam (11 tak, khaali bhi chalega)</label>
+    <div id="names"></div>
+    <button class="go" type="submit">Khelo</button>
+    <p>2 over, 3 wicket. Ball safed line par aaye, tab screen par tap karo (computer par Space).</p>
+  </form>
+</div>
+
+<div id="end" class="sheet" hidden>
+  <div class="card">
+    <h1 id="verdict"></h1>
+    <p id="where" class="cut"></p>
+    <div id="total"></div>
+    <p id="line"></p>
+    <ul id="list"></ul>
+    <button class="go" id="again">Phir se khelo</button>
+    <div class="row"><button class="teal" id="wa">WhatsApp par bhejo</button><button class="soft" id="copy">Link copy karo</button></div>
+    <div class="row" style="grid-template-columns:1fr"><button class="soft" id="edit">Naam badlo</button></div>
+    <p id="note" role="status"></p>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ===== YAHAN SE BADLO: niyam, naam aur mazedaar lines =====
+const RULES = {
+  overs: 2, wickets: 3, targetMin: 25, targetMax: 36,
+  six: 34, four: 76, one: 135,          // tap kitna sahi tha, millisecond mein
+  speeds: [1150, 960, 800],             // ball ko pahunchne ka samay: dheemi, theek, tez
+  aunty: 0.36,                          // kitni balls par aunty khidki par hoti hain
+};
+const SPARE = ['Bittu', 'Golu', 'Pinky', 'Chintu', 'Simmi', 'Tinku'];
+const SPARE_GULLY = 'Hamari Gully';
+const LINES = {
+  six: ['Uncle: "Ball wapas nahi milegi!"', 'Uncle ki chai mein gayi ball!', 'Uncle: "Kiska bachcha hai ye?"', 'Chhat ke papad gaye!', 'Uncle: "Papa ko bulao apne!"'],
+  four: ['Deewar ke paar! Ball laane ki baari: {dost}', 'Seedha padosi ke gamle mein!', 'Naali se bach gayi! Ball laane ki baari: {dost}'],
+  one: ['Bhaago, bhaago!', 'Ek run, wo bhi chappal mein', 'Chalo, khaata chalu raha'],
+  dot: ['Hawa mein balla!', 'Balla kahin, ball kahin', 'Machhar maara kya?'],
+  bowled: ['Kursi gir gayi! Mummy ki thi.', 'Kursi gayi! {out} out.'],
+  window: ['{out} out! Ghar par shikayat alag.', 'Aunty: "Sheeshe ke paise do!"'],
+};
+const COLORS = {wall: '#D8683C', dark: '#B34E27', chalk: '#FFF6E6', ink: '#3B1512', sun: '#FFC83D', teal: '#12606A', sky: '#FFE2A3', lane: '#C2855A', skin: '#9A5633'};
+// ===== yahan tak =====
+
+const $ = (id) => document.getElementById(id);
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const BALLS = RULES.overs * 6;
+
+// ---------- naam: saaf karna, yaad rakhna, link mein bhejna ----------
+const letters = (s) => typeof Intl !== 'undefined' && Intl.Segmenter ? Array.from(new Intl.Segmenter('hi', {granularity: 'grapheme'}).segment(s), (x) => x.segment) : Array.from(s);
+// Every name passes here. It is only ever shown with textContent or drawn on the canvas, so < and " stay plain letters.
+const clean = (v, max = 14) => typeof v !== 'string' ? '' : letters(v.slice(0, 200).replace(/[\u0000-\u001F\u007F-\u009F\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, max).join('').slice(0, 60).trim();
+const cleanTeam = (d) => ({gully: clean(d && d.gully, 22), names: (d && Array.isArray(d.names) ? d.names : []).slice(0, 11).map((n) => clean(n)).filter(Boolean)});
+const KEY = 'gully-cricket';
+const save = (t) => { try { localStorage.setItem(KEY, JSON.stringify(t)); return true; } catch (e) { return false; } };
+const load = () => { try { return cleanTeam(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return cleanTeam(null); } };
+const pack = (t) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([t.gully, ...t.names])))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unpack = (hash) => {
+  const m = /^#t=([\w-]{1,4000})$/.exec(hash);
+  if (!m) return null;
+  try {
+    const list = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))));
+    const t = Array.isArray(list) ? cleanTeam({gully: list[0], names: list.slice(1)}) : null;
+    return t && (t.gully || t.names.length) ? t : null;
+  } catch (e) { return null; }
+};
+const online = /^https?:$/.test(location.protocol);
+const link = () => `${location.href.split('#')[0]}#t=${pack(team)}`;
+
+let team = {gully: '', names: []};
+const boxes = Array.from({length: 11}, (_, i) => {
+  const el = document.createElement('input');
+  el.maxLength = 60;
+  el.placeholder = i ? `Dost ${i + 1}` : 'Tumhara naam';
+  el.setAttribute('aria-label', el.placeholder);
+  el.enterKeyHint = i < 10 ? 'next' : 'go';
+  $('names').append(el);
+  return el;
+});
+const fields = [$('gully'), ...boxes];
+fields.forEach((el, i) => {
+  el.addEventListener('blur', () => { el.value = clean(el.value, i ? 14 : 22); });
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && fields[i + 1]) { e.preventDefault(); fields[i + 1].focus(); } });
+});
+const fill = () => {
+  const sent = unpack(location.hash);
+  team = sent || load();
+  $('gully').value = team.gully;
+  boxes.forEach((el, i) => { el.value = team.names[i] || ''; });
+  $('from').hidden = !sent;
+};
+
+// ---------- match ----------
+let G = null;
+let phase = 'start';
+let t = 0;          // ms since this phase began
+let clock = 0;
+let match = 0;
+const go = (p) => { phase = p; t = 0; };
+
+const newMatch = () => {
+  const side = RULES.wickets + 1;   // batters; two more to bowl
+  const names = [...team.names];
+  for (const s of SPARE) if (names.length < side + 2 && !names.includes(s)) names.push(s);
+  while (names.length < side + 2) names.push(`Dost ${names.length + 1}`);
+  // Each new match moves the order on by two, so everybody gets a turn.
+  const by = (match++ * 2) % names.length;
+  const order = [...names.slice(by), ...names.slice(0, by)];
+  G = {
+    gully: team.gully || SPARE_GULLY, bat: order.slice(0, side).map((name) => ({name, runs: 0, balls: 0, out: false, in: false})), field: order.slice(side),
+    on: 0, off: 1, next: 2, score: 0, out: 0, ball: 0, over: [], sixes: 0, warned: false,
+    target: RULES.targetMin + Math.floor(Math.random() * (RULES.targetMax - RULES.targetMin + 1)), last: null, b: null,
+  };
+  G.bat[0].in = G.bat[1].in = true;
+  $('start').hidden = $('end').hidden = true;
+  $('board').hidden = $('quit').hidden = false;
+  nextBall();
+};
+const bowler = () => G.field[Math.floor(Math.min(G.ball, BALLS - 1) / 6) % G.field.length];
+
+const nextBall = () => {
+  const first = G.ball === 0;
+  const speed = first ? 0 : Math.floor(Math.random() * 3);
+  G.b = {time: RULES.speeds[speed] * (G.ball >= 6 ? 0.94 : 1), straight: first || Math.random() < 0.62, aunty: !first && Math.random() < RULES.aunty, swing: null, res: null, from: null};
+  G.b.x = G.b.straight ? 8 : 62;
+  board();
+  if (G.ball % 6 === 0) say(first ? `${G.target} chahiye` : 'Naya over', first ? 'Safed line par ball aaye, tab tap karo!' : `Ab ball: ${bowler()}`);
+  else if (G.b.aunty && !G.warned) { G.warned = true; say('Aunty aa gayi!', 'Jaldi ghumaya to khidki gayi', true); }
+  else hush();
+  go('ready');
+};
+
+// How good a tap was: `late` is milliseconds after the ball reached the line, minus when early.
+const judge = (late, aunty) => {
+  const off = Math.abs(late);
+  if (off > RULES.one) return 'miss';
+  if (aunty && late < -RULES.six) return 'window';
+  return off <= RULES.six ? 'six' : off <= RULES.four ? 'four' : 'one';
+};
+const RUNS = {six: 6, four: 4, one: 1};
+
+const swing = () => {
+  if (phase !== 'ball' || G.b.swing !== null) return;
+  // The time since the last drawn frame counts too, so a slow phone is not unfair.
+  const now = t + clamp(performance.now() - clock, 0, 40);
+  G.b.swing = now;
+  const res = judge(now - G.b.time, G.b.aunty);
+  if (res === 'miss') return;
+  G.b.from = ballAt(now);
+  finish(res);
+};
+const finish = (res) => { G.b.res = res; G.b.done = false; go('play'); };
+const LAND = {six: 950, four: 900, one: 750, window: 620, bowled: 60, dot: 60};
+
+const settle = () => {
+  const {b} = G;
+  const man = G.bat[G.on];
+  const fun = (list) => pick(list).replace('{dost}', pick(G.field)).replace('{out}', man.name);
+  b.done = true;
+  G.ball++;
+  man.balls++;
+  const runs = RUNS[b.res] || 0;
+  G.score += runs;
+  man.runs += runs;
+  const buzz = (p) => { if (navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* not allowed here */ } };
+  if (b.res === 'six') { G.sixes++; say('CHHAKKA!', fun(LINES.six)); buzz([40, 40, 90]); }
+  else if (b.res === 'four') { say('CHAUKA!', fun(LINES.four)); buzz(50); }
+  else if (b.res === 'one') { say('1 run', fun(LINES.one)); buzz(20); }
+  else if (b.res === 'dot') say('Khaali!', fun(LINES.dot), true);
+  else {
+    say(b.res === 'window' ? 'AUNTY KI KHIDKI!' : 'OUT!', fun(LINES[b.res]), true);
+    buzz(220);
+    man.out = true;
+    G.out++;
+  }
+  G.over.push(b.res);
+  board();
+};
+const after = () => {
+  const {b} = G;
+  if (G.score >= G.target || G.out >= RULES.wickets || G.ball >= BALLS) return result();
+  if (G.bat[G.on].out) { G.on = G.next++; G.bat[G.on].in = true; }
+  else if (b.res === 'one') [G.on, G.off] = [G.off, G.on];
+  if (G.ball % 6 === 0) [G.on, G.off] = [G.off, G.on];
+  nextBall();
+};
+
+const say = (big, small, bad) => { const el = $('say'); el.hidden = false; el.className = bad ? 'bad' : ''; el.children[0].textContent = big; el.children[1].textContent = small; };
+const hush = () => { $('say').hidden = true; };
+const board = () => {
+  const need = Math.max(0, G.target - G.score);
+  const left = BALLS - G.ball;
+  $('score').textContent = `${G.score}/${G.out}`;
+  $('need').textContent = need ? `${need} chahiye, ${left} ball` : 'Jeet gaye!';
+  const man = G.bat[G.on];
+  $('batters').textContent = `Batting: ${man.name} ${man.runs}`;
+  $('bowling').textContent = `Bowling: ${bowler()}`;
+};
+const result = () => {
+  go('done');
+  hush();
+  $('quit').hidden = true;
+  const won = G.score >= G.target;
+  const tie = G.score === G.target - 1;
+  $('verdict').textContent = won ? 'Jeet gaye!' : tie ? 'Barabar! Ek aur match?' : 'Haar gaye. Ek aur?';
+  $('where').textContent = G.gully;
+  $('total').textContent = `${G.score}/${G.out}`;
+  $('line').textContent = `Target ${G.target} tha. ${G.ball} ball kheli, ${G.sixes} ${G.sixes === 1 ? 'chhakka' : 'chhakke'}.`;
+  $('list').replaceChildren(...G.bat.filter((m) => m.in).map((m) => {
+    const li = document.createElement('li');
+    const a = document.createElement('span');
+    const c = document.createElement('span');
+    a.className = 'cut';
+    a.textContent = m.name;
+    c.textContent = `${m.runs} (${m.balls})${m.out ? '' : ' *'}`;
+    li.append(a, c);
+    return li;
+  }));
+  $('note').textContent = '';
+  $('end').hidden = false;
+  $('end').scrollTop = 0;
+};
+const home = () => { go('start'); G = null; hush(); $('board').hidden = $('quit').hidden = $('end').hidden = true; $('start').hidden = false; };
+
+// ---------- buttons ----------
+$('start').querySelector('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  team = cleanTeam({gully: $('gully').value, names: boxes.map((b) => b.value)});
+  // Once the names are kept here, the link's copy must not win over them on the next reload.
+  if (save(team) && location.hash) history.replaceState(null, '', location.href.split('#')[0]);
+  $('from').hidden = true;
+  if (document.activeElement) document.activeElement.blur();
+  match = 0;
+  newMatch();
+});
+$('again').addEventListener('click', newMatch);
+$('edit').addEventListener('click', home);
+$('quit').addEventListener('click', home);
+const message = () => `${team.gully || SPARE_GULLY} mein maine ${G.score}/${G.out} banaye, target ${G.target} tha. Ab tumhari baari!`;
+const offline = 'Abhi game sirf is phone ki file mein hai, isliye link nahi banega. Online wale page se khelo, wahan link banega.';
+$('wa').addEventListener('click', () => {
+  if (!online) { $('note').textContent = offline; return; }
+  window.open(`https://wa.me/?text=${encodeURIComponent(`${message()}\n${link()}`)}`, '_blank', 'noopener');
+});
+$('copy').addEventListener('click', async () => {
+  if (!online) { $('note').textContent = offline; return; }
+  try { await navigator.clipboard.writeText(link()); $('note').textContent = 'Link copy ho gaya. Naam usi ke andar hain.'; }
+  catch (e) { window.prompt('Ye link copy karo:', link()); }
+});
+$('field').addEventListener('pointerdown', (e) => { e.preventDefault(); swing(); });
+$('board').addEventListener('pointerdown', swing);
+window.addEventListener('keydown', (e) => {
+  if (!G || phase === 'done' || (e.target.closest && e.target.closest('button, input'))) return;
+  if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowUp') { e.preventDefault(); if (!e.repeat) swing(); }
+});
+window.addEventListener('hashchange', () => { if (unpack(location.hash)) { home(); fill(); } });
+
+// ---------- drawing: flat shapes, one lane seen from behind the chair ----------
+const cv = $('field');
+const ctx = cv.getContext('2d');
+const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+let V = {w: 0, h: 0, k: 1, cx: 0, hor: 0, line: 0};
+let back = null;
+let front = null;
+const persp = (z) => 1 / (1 + 1.4 * z);                                  // z 0 is the batting line, 1 the bowler, 2 the end wall
+const at = (x, z, up = 0) => { const s = persp(z); return {x: V.cx + x * s, y: V.hor + (V.line - V.hor) * s - up * s, s}; };
+const poly = (c, color, pts) => { c.fillStyle = color; c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); c.fill(); };
+const box = (c, color, x, y, w, h, r = 0) => { c.fillStyle = color; c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); c.fill(); };
+const dot = (c, color, x, y, r, ry = r) => { c.fillStyle = color; c.beginPath(); c.ellipse(x, y, Math.max(0, r), Math.max(0, ry), 0, 0, 7); c.fill(); };
+const stroke = (c, color, w, pts) => { c.strokeStyle = color; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke(); };
+const write = (c, s, x, y, size, color, max, align = 'center') => {
+  c.font = `700 ${size}px ui-rounded, "Arial Rounded MT Bold", "Noto Sans Devanagari", system-ui, sans-serif`;
+  c.textAlign = align; c.textBaseline = 'middle'; c.fillStyle = color;
+  const w = c.measureText(s).width;
+  c.save(); c.translate(x, y); if (w > max) c.scale(max / w, max / w); c.fillText(s, 0, 0); c.restore();
+  return Math.min(w, max);
+};
+// A flat patch on a side wall: side -1 left, 1 right; z from far to near; heights above the eye line.
+const patch = (side, far, near, hi, lo) => [[far, hi], [near, hi], [near, lo], [far, lo]].map(([z, h]) => { const s = persp(z); return [V.cx + side * 210 * s, V.hor - h * s]; });
+
+const roofY = () => V.hor - 58;
+const layer = (paint) => {
+  const el = document.createElement('canvas');
+  el.width = cv.width; el.height = cv.height;
+  const c = el.getContext('2d');
+  c.scale(V.k * V.dpr, V.k * V.dpr);
+  paint(c);
+  return el;
+};
+const paintBack = (c) => {
+  const {w, cx, hor} = V;
+  box(c, COLORS.sky, 0, 0, w, V.h);
+  dot(c, '#FFF0C9', cx + 92, hor - 104, 46);
+  dot(c, COLORS.sun, cx + 92, hor - 104, 32);
+  // Uncle's house, its flat roof and the water tank.
+  const y = roofY();
+  box(c, COLORS.teal, cx - 84, y, 168, 150);
+  box(c, '#0D4A52', cx - 90, y - 10, 180, 14, 3);
+  box(c, COLORS.ink, cx + 42, y - 44, 32, 34, 5);
+  box(c, '#5A2A22', cx + 48, y - 50, 20, 8, 3);
+  for (const x of [-60, -12, 36]) { box(c, COLORS.sky, cx + x, y + 16, 24, 22, 3); box(c, COLORS.teal, cx + x + 11, y + 16, 2, 22); }
+  // Washing on the roof.
+  stroke(c, COLORS.ink, 1.6, [[cx - 84, y - 44], [cx - 84, y - 10]]);
+  stroke(c, COLORS.ink, 1.2, [[cx - 84, y - 42], [cx - 60, y - 37], [cx - 36, y - 42]]);
+  box(c, COLORS.chalk, cx - 79, y - 40, 13, 15, 2);
+  box(c, COLORS.wall, cx - 60, y - 38, 14, 18, 2);
+};
+const paintFront = (c) => {
+  const {w, h, cx, hor} = V;
+  const far = at(0, 2);
+  // End wall with the name of the gully in chalk.
+  box(c, COLORS.wall, cx - 60, far.y - 58, 120, 60);
+  box(c, COLORS.dark, cx - 60, far.y - 62, 120, 7);
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) stroke(c, '#C65A31', 1, [[cx - 58 + i * 22 + (r % 2) * 11, far.y - 44 + r * 13], [cx - 46 + i * 22 + (r % 2) * 11, far.y - 44 + r * 13]]);
+  // The lane.
+  const n = (h - V.hor) / (V.line - V.hor) * 1.02;
+  poly(c, COLORS.lane, [[cx - 210 * far.s, far.y], [cx + 210 * far.s, far.y], [cx + 210 * n, hor + (V.line - hor) * n], [cx - 210 * n, hor + (V.line - hor) * n]]);
+  for (const [x, z, r] of [[-120, .9, 10], [90, 1.3, 9], [130, .35, 15], [-60, .25, 11], [60, -.12, 18], [-150, 0, 13], [30, .62, 9]]) { const p = at(x, z); dot(c, '#B57A50', p.x, p.y, r * p.s * 1.6, r * p.s * .5); }
+  // Houses on both sides.
+  const near = -0.62;
+  const side = (s, color, foot) => {
+    const q = patch(s, 2, near, 560, 0);
+    poly(c, color, [q[0], q[1], [V.cx + s * 210 * persp(near), hor + (V.line - hor) * persp(near)], [V.cx + s * 210 * far.s, far.y]]);
+    const g = (V.line - hor);
+    poly(c, foot, patch(s, 2, near, 34 - g, -g));
+  };
+  side(-1, '#F1B24A', '#D99431');
+  side(1, '#E98B5B', '#D07243');
+  // Aunty's window frame and a flower pot below it.
+  poly(c, COLORS.ink, patch(-1, .98, .2, 158, -14));
+  poly(c, COLORS.chalk, patch(-1, 1.02, .16, -14, -26));
+  // Right side: a teal door, a high window and chalk marks.
+  poly(c, COLORS.teal, patch(1, 1.1, .62, 96, -(V.line - hor)));
+  poly(c, '#0D4A52', patch(1, 1.04, .68, 80, -50));
+  poly(c, COLORS.ink, patch(1, .42, .12, 150, 40));
+  poly(c, '#5A2A22', patch(1, .40, .14, 142, 48));
+  for (let i = 0; i < 5; i++) stroke(c, COLORS.chalk, 2.2, i < 4 ? patch(1, .46 - i * .055, .455 - i * .055, -8, -62).filter((_, k) => k === 0 || k === 3) : patch(1, .48, .27, -20, -50).filter((_, k) => k === 0 || k === 2));
+  // Only a wide screen sees this far: a door on the left, a window and a pot on the right.
+  const floor = -(V.line - hor);
+  poly(c, COLORS.teal, patch(-1, .0, -.26, 120, floor));
+  poly(c, '#0D4A52', patch(-1, -.03, -.23, 100, -40));
+  poly(c, COLORS.ink, patch(1, -.06, -.3, 150, 20));
+  poly(c, COLORS.teal, patch(1, -.08, -.28, 142, 28));
+  poly(c, COLORS.chalk, patch(1, -.04, -.32, 20, 8));
+  // Wires over the lane.
+  c.strokeStyle = COLORS.ink; c.lineWidth = 1.4;
+  for (const d of [0, 13]) { c.beginPath(); c.moveTo(0, hor - 150 + d); c.quadraticCurveTo(cx, hor - 96 + d, w, hor - 158 + d); c.stroke(); }
+  // Chalk: the pitch and the batting line.
+  const L = (a, b, wd) => { const p = at(...a); const q = at(...b); stroke(c, COLORS.chalk, wd, [[p.x, p.y], [q.x, q.y]]); };
+  L([-58, 1.02], [-58, -.06], 2); L([76, 1.02], [76, -.06], 2); L([-58, 1.02], [76, 1.02], 2.4);
+  L([-150, 0], [150, 0], 7);
+};
+const resize = () => {
+  const w = innerWidth;
+  const h = innerHeight;
+  const k = Math.min(h / 620, w / 340);
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  V = {w: w / k, h: h / k, k, dpr, cx: w / k / 2, hor: Math.max(h / k * .355, (h < 520 ? 74 : 84) / k + 126), line: h / k * .83};
+  back = layer(paintBack); front = layer(paintFront);
+};
+window.addEventListener('resize', resize);
+
+const shirt = (name) => [COLORS.sun, COLORS.chalk, COLORS.teal, '#C93A2B'][Array.from(name).reduce((n, c) => n + c.codePointAt(0), 0) % 4];
+// One person, 100 units tall at size 1. `run` moves the legs, arms are given as [elbow x, y, hand x, y] from the shoulder.
+const person = (x, y, s, {color, run = 0, armL, armR, back: behind = false, hair = COLORS.ink}) => {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  dot(ctx, '#3B151240', 0, 0, 24, 6);
+  const lift = Math.sin(run);
+  stroke(ctx, COLORS.ink, 9, [[-7, -36], [-9, -18 - Math.max(0, lift) * 8], [-10, -3 - Math.max(0, lift) * 13]]);
+  stroke(ctx, COLORS.ink, 9, [[7, -36], [9, -18 - Math.max(0, -lift) * 8], [10, -3 - Math.max(0, -lift) * 13]]);
+  const arm = (sx, a) => { stroke(ctx, COLORS.skin, 7, [[sx, -64], [sx + a[0], -64 + a[1]], [sx + a[2], -64 + a[3]]]); stroke(ctx, color, 9, [[sx, -64], [sx + a[0] * .6, -64 + a[1] * .6]]); };
+  if (behind) { arm(-13, armL); arm(13, armR); }
+  box(ctx, color, -17, -72, 34, 40, 10);
+  if (!behind) { arm(-13, armL); arm(13, armR); }
+  dot(ctx, COLORS.skin, 0, -84, 13);
+  if (behind) { dot(ctx, hair, 0, -86, 13.5, 12.5); box(ctx, COLORS.skin, -5, -77, 10, 6, 2); }
+  else { ctx.fillStyle = hair; ctx.beginPath(); ctx.arc(0, -86, 13.5, Math.PI, 0); ctx.fill(); dot(ctx, COLORS.ink, -4.5, -82, 1.8); dot(ctx, COLORS.ink, 4.5, -82, 1.8); }
+  ctx.restore();
+};
+const chip = (name, x, y, right = V.w) => {
+  const size = 13 / V.k;
+  ctx.font = `700 ${size}px ui-rounded, "Arial Rounded MT Bold", "Noto Sans Devanagari", system-ui, sans-serif`;
+  const w = Math.min(ctx.measureText(name).width, 120 / V.k) + size * 1.1;
+  const cx = clamp(x, w / 2 + 4, right - w / 2 - 4);
+  box(ctx, COLORS.ink, cx - w / 2, y - size * .85, w, size * 1.7, size * .5);
+  write(ctx, name, cx, y + size * .06, size, COLORS.chalk, 120 / V.k);
+};
+const chair = (fall) => {
+  const p = at(8, -.13);
+  ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.s * .98, p.s * .98);
+  dot(ctx, '#3B151240', 0, 0, 34, 7);
+  if (fall) { ctx.translate(fall * 26, -fall * 4 - Math.sin(fall * Math.PI) * 16); ctx.rotate(fall * 1.45); }
+  for (const x of [-24, 24]) stroke(ctx, '#C93A2B', 7, [[x * .86, -40], [x, -2]]);
+  for (const x of [-15, 15]) stroke(ctx, '#9E2A1E', 6, [[x, -38], [x * 1.05, -10]]);
+  box(ctx, '#C93A2B', -28, -48, 56, 13, 6);
+  box(ctx, '#C93A2B', -27, -104, 54, 60, 14);
+  for (const x of [-15, -4.5, 6]) box(ctx, '#7E1F16', x, -92, 9, 38, 4.5);
+  ctx.restore();
+};
+const ballAt = (ms) => {
+  const z = 1 - ms / G.b.time;
+  const f = 1 - z;
+  const hop = f < .62 ? mix(108, 0, (f / .62) ** 2) : Math.sin(clamp((f - .62) / .76, 0, 1) * Math.PI) * 58;
+  const p = at(mix(12, G.b.x, clamp(f, 0, 1)), z, hop);
+  const g = at(mix(12, G.b.x, clamp(f, 0, 1)), z);
+  return {x: p.x, y: p.y, r: 11 * p.s, gx: g.x, gy: g.y, s: p.s};
+};
+const drawBall = (b, shadow = true) => {
+  if (shadow) dot(ctx, '#3B151255', b.gx, b.gy, b.r * 1.1, b.r * .35);
+  dot(ctx, COLORS.ink, b.x, b.y, b.r + 1.6);
+  dot(ctx, '#F4F06A', b.x, b.y, b.r);
+  ctx.strokeStyle = COLORS.chalk; ctx.lineWidth = Math.max(.8, b.r * .2); ctx.beginPath(); ctx.arc(b.x - b.r * .9, b.y, b.r, -.8, .8); ctx.stroke();
+};
+
+const draw = () => {
+  const c = ctx;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  const b = G && G.b;
+  const played = phase === 'play' ? b.res : null;
+  const landed = played ? t - LAND[played] : -1;
+  const shake = !calm && (played === 'six' || played === 'window' || played === 'bowled') && landed > 0 && landed < 260 ? Math.sin(landed / 14) * 5 * (1 - landed / 260) : 0;
+  c.translate(shake * V.dpr, 0);
+  c.drawImage(back, 0, 0);
+  c.scale(V.k * V.dpr, V.k * V.dpr);
+  const time = performance.now();
+
+  // Uncle on the roof: reads his paper, jumps when the ball lands.
+  const angry = played === 'six' && landed > 0;
+  const uy = roofY() - 8 - (angry ? Math.abs(Math.sin(landed / 90)) * 9 : 0);
+  person(V.cx - 2, uy, .5, {color: COLORS.chalk, hair: '#CFC2B4', run: angry ? landed / 60 : 0, armL: angry ? [-14, -8, -16, -28] : [-8, 12, 4, 14], armR: angry ? [14, -8, 16, -28 + Math.sin(landed / 40) * 8] : [8, 12, -4, 14]});
+  if (!angry) box(c, '#F3DFC3', V.cx - 12, uy - 32, 20, 12, 1);
+
+  // The ball in the air, after the hit.
+  let fly = null;
+  let hidden = false;
+  if (played && b.from) {
+    const f = clamp(t / LAND[played], 0, 1);
+    const far = at(0, 2);
+    const win = patch(-1, .7, .4, 74, 74);
+    const to = {six: [V.cx + 24, roofY() - 12, 5], four: [V.cx - 26, far.y - 20, 4], one: [V.cx + 96, at(0, .55).y, 7], window: [(win[0][0] + win[1][0]) / 2, win[0][1], 7]}[played];
+    const high = {six: 150, four: 185, one: 26, window: 60}[played];
+    const e = 1 - (1 - f) ** 1.5;
+    fly = {x: mix(b.from.x, to[0], e), y: mix(b.from.y, to[1], e) - Math.sin(e * Math.PI) * high * (played === 'one' ? Math.abs(Math.cos(e * 7)) : 1), r: mix(b.from.r, to[2], e)};
+    if (played === 'six' && landed > 0) { const j = clamp(landed / 500, 0, 1); fly.x += j * 12; fly.y -= Math.abs(Math.sin(j * 9)) * 18 * (1 - j); }
+    if (played === 'window' && landed > 0) fly = null;
+    hidden = played === 'four' && f > .62;
+  }
+  if (fly && hidden) drawBall(fly, false);
+
+  c.setTransform(1, 0, 0, 1, shake * V.dpr, 0);
+  c.drawImage(front, 0, 0);
+  c.scale(V.k * V.dpr, V.k * V.dpr);
+  const far = at(0, 2);
+  write(c, G ? G.gully : clean($('gully').value, 22) || SPARE_GULLY, V.cx, far.y - 28, 17, COLORS.chalk, 98);
+
+  // The window: shutters closed, or aunty at it.
+  const w = patch(-1, .92, .26, 148, -4);
+  const broken = played === 'window' && landed > 0;
+  if (b && b.aunty) {
+    c.save(); c.beginPath(); w.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p))); c.clip();
+    poly(c, broken ? '#5A2A22' : '#8FC7C4', w);
+    const x = (w[0][0] + w[1][0]) / 2;
+    const y = w[3][1] + 2 - (broken ? Math.abs(Math.sin(landed / 110)) * 7 : 0);
+    box(c, COLORS.wall, x - 21, y - 34, 42, 50, 12);
+    dot(c, COLORS.ink, x, y - 57, 18, 19); dot(c, COLORS.ink, x + 13, y - 70, 8);
+    dot(c, COLORS.skin, x, y - 52, 14.5);
+    dot(c, '#C93A2B', x, y - 60, 2);
+    dot(c, COLORS.ink, x - 5, y - 53, 1.9); dot(c, COLORS.ink, x + 5, y - 53, 1.9);
+    if (broken) dot(c, COLORS.ink, x, y - 44, 4, 5); else stroke(c, COLORS.ink, 1.8, [[x - 4, y - 45], [x + 4, y - 45]]);
+    stroke(c, COLORS.skin, 6, [[x + 17, y - 26], [x + 22, y - (broken ? 56 : 14)]]);
+    if (broken) stroke(c, COLORS.sun, 6, [[x + 6, y - 74 + Math.sin(landed / 50) * 6], [x + 34, y - 52 + Math.sin(landed / 50) * 6]]);
+    c.restore();
+    if (broken) for (let i = 0; i < 9; i++) { const a = i * .7 + .3; const d = 16 + clamp(landed / 260, 0, 1) * 34; const px = x + Math.cos(a) * d; const py = y - 40 + Math.sin(a) * d + (landed / 260) ** 2 * 6; poly(c, COLORS.chalk, [[px, py], [px + 8, py + 3], [px + 2, py + 9]]); }
+  } else {
+    const m = patch(-1, .55, .55, 148, -4);
+    poly(c, COLORS.teal, [w[0], m[0], m[2], w[3]]); poly(c, '#0D4A52', [m[0], w[1], w[2], m[2]]);
+  }
+
+  if (G) {
+    // Bowler: walks back, runs in, lets go with the arm over the head.
+    let z = 1.85;
+    let run = 0;
+    let arm = [10, 12, 14, 26];
+    if (phase === 'run') { const f = clamp(t / 1000, 0, 1); z = mix(1.85, 1, f); run = t / 48; const a = mix(-2.4, 3.6, clamp((f - .62) / .38, 0, 1)); arm = [Math.sin(a) * 15, -Math.cos(a) * 15, Math.sin(a) * 31, -Math.cos(a) * 31]; if (f < .62) arm = [9, 10, 16, -4 + Math.sin(run) * 5]; }
+    else if (phase !== 'ready') { z = 1; run = phase === 'ball' && t < 200 ? t / 48 : 0; arm = [6, 14, -8, 24]; }
+    const p = at(-12, z);
+    person(p.x, p.y, p.s * 1.5, {color: shirt(bowler()), run, armL: [-9, 12, -13, 24], armR: arm});
+    if (phase === 'ready' || phase === 'run') chip(bowler(), p.x, p.y + 15 / V.k);
+
+    const live = phase === 'ball' ? ballAt(t) : null;
+    if (live && t < b.time + 40) drawBall(live);
+    if (fly && !hidden) drawBall(fly, false);
+
+    // Batter, seen from behind.
+    const man = G.bat[G.on];
+    const s0 = b.swing === null ? -1 : (phase === 'play' && b.from ? t + 40 : phase === 'ball' ? t - b.swing : 999);
+    const f = s0 < 0 ? 0 : clamp(s0 / 190, 0, 1);
+    const q = at(-62, .02);
+    const tap = s0 < 0 && phase !== 'play' ? Math.sin(time / 210) * .07 : 0;
+    const ang = s0 < 0 ? .06 + tap : mix(1.9, -1.15, f);              // 0 points up, plus is to the right
+    const size = 1.5 * q.s;
+    const hx = s0 < 0 ? 22 : mix(30, 4, f);
+    const hy = s0 < 0 ? -58 : mix(-46, -74, f);
+    const bat = () => { c.save(); c.translate(q.x + hx * size, q.y + hy * size); c.rotate(ang); stroke(c, COLORS.ink, 7, [[0, 6], [0, -16]]); box(c, COLORS.chalk, -9, -88, 18, 72, 6); box(c, COLORS.sun, -9, -34, 18, 7); c.restore(); };
+    person(q.x, q.y, size, {color: shirt(man.name), back: true, armL: [12, 6, hx + 11, hy + 66], armR: [6, 4, hx - 13, hy + 64]});
+    bat();
+    chip(man.name, q.x, q.y + 16, V.cx - 22);   // never under the chair
+    chair(played === 'bowled' ? clamp(t / 300, 0, 1) : 0);
+    if (live && t >= b.time + 40) drawBall(live);
+  } else chair(0);
+};
+
+const step = (now) => {
+  // Long gaps (a call, another tab) count as one short frame, so the ball waits for you.
+  t += clamp(now - clock, 0, 50);
+  clock = now;
+  if (phase === 'ready' && t >= (G.ball % 6 === 0 || !$('say').hidden ? 1500 : 450)) { hush(); go('run'); }
+  else if (phase === 'run' && t >= 1000) go('ball');
+  else if (phase === 'ball' && t >= G.b.time + 150) finish(G.b.straight ? 'bowled' : 'dot');
+  else if (phase === 'play') {
+    if (!G.b.done && t >= LAND[G.b.res]) settle();
+    else if (G.b.done && t >= LAND[G.b.res] + 1500) after();
+  }
+  draw();
+  requestAnimationFrame(step);
+};
+fill();
+resize();
+clock = performance.now();
+requestAnimationFrame(step);
+// Only for our own tests: what is going on right now.
+window.gullyTest = () => ({phase, t, time: G && G.b && G.b.time, aunty: G && G.b && G.b.aunty, straight: G && G.b && G.b.straight, res: G && G.b && G.b.res, score: G && G.score, out: G && G.out, ball: G && G.ball, target: G && G.target, bat: G && G.bat, field: G && G.field, team, link: link()});
+</script>
+</body>
+</html>

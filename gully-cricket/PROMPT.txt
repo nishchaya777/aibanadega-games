@@ -1,0 +1,24 @@
+GULLY CRICKET GAME BADALNE KA PROMPT
+
+Kaise: claude.ai par nayi chat kholo, game.html file lagao, neeche wala prompt paste karo.
+[ ] wali jagah apni baat likho. Jo nahi badalna, wo line hata do.
+
+-----
+
+Ye mera gully cricket game hai, file game.html. Ise mere liye badal do:
+
+1. Over: [3]. Target: [40 se 55] run. Wicket: [3].
+2. Mushkil: [thoda aasan karo / thoda mushkil karo].
+3. Chhakka lagne par ye lines aayein: [apni 3 mazedaar lines].
+4. Out hone par ye lines aayein: [apni 3 mazedaar lines].
+5. Kursi ki jagah stump ye ho: [eent / balti / do chappal].
+6. Rang: [deewar neeli, darwaza peela].
+
+In baaton ka dhyan rakhna:
+- Ek hi HTML file rahe. Koi library, internet ya sound nahi.
+- Naam sirf text ki tarah dikhein, HTML ki tarah kabhi nahi. Lambe naam aur Hindi naam bhi theek chalein.
+- Naam phone mein yaad rahein, aur link ke # ke baad bhi jaayein, jaise abhi hai.
+- Phone par tap aur computer par Space, dono chalein.
+- Asli khiladi, team, league ya logo mat daalna. Paise ya satta bilkul nahi.
+
+Poori badli hui file do, aur 3 line mein batao kya badla. Jo tum test nahi kar paaye, wo bhi saaf batao.

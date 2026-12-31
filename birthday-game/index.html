@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Ye line file ko internet se kuch bhi lene ya bhejne nahi deti. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#2438C9">
+<title>Birthday Game</title>
+<style id="css">
+:root { --bg: #2438C9; --ink: #0F1440; --red: #E92C45; --lime: #8BE04E; --cream: #FFF4E0; }
+* { box-sizing: border-box; margin: 0; }
+html, body { min-height: 100%; background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { font: 600 17px/1.35 ui-rounded, "Arial Rounded MT Bold", "Baloo 2", "Noto Sans Devanagari", system-ui, sans-serif; }
+button, input, textarea { font: inherit; color: inherit; }
+button { border: 0; border-radius: 99px; min-height: 48px; padding: 10px 20px; background: var(--ink); color: var(--cream); cursor: pointer; touch-action: manipulation; }
+button:active { transform: scale(.97); }
+button.go { width: 100%; background: var(--red); color: #fff; font-size: 22px; min-height: 60px; }
+button.line { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
+:focus-visible { outline: 4px solid var(--lime); outline-offset: 2px; }
+[hidden] { display: none !important; }
+#field { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#burst { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.screen { position: relative; width: min(100%, 460px); min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: max(22px, env(safe-area-inset-top)) 20px max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.screen > * { min-width: 0; }
+h1, h2, .big { font-weight: 900; line-height: 1.02; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
+.on { color: var(--cream); }
+h1 { font-size: 40px; }
+.plate { background: var(--cream); border-radius: 30px; padding: 20px; margin-top: 16px; }
+label, .lab { display: block; margin: 16px 0 6px; }
+label:first-child { margin-top: 0; }
+input[type=text], textarea { width: 100%; border: 0; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 2px #0F144040; padding: 12px 14px; font-size: 18px; min-height: 50px; resize: none; }
+input[type=text]:focus, textarea:focus { outline: none; box-shadow: inset 0 0 0 3px var(--bg); }
+::placeholder { color: #0F1440A0; font-weight: 500; }
+.crop { display: flex; gap: 16px; align-items: center; }
+#crop { width: 132px; height: 132px; border-radius: 50%; background: #fff; flex: none; touch-action: none; cursor: grab; }
+.crop > div { flex: 1; min-width: 0; }
+.crop p { font-size: 15px; font-weight: 500; margin-top: 8px; }
+input[type=range] { width: 100%; height: 34px; accent-color: var(--red); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.chips button { min-height: 44px; padding: 6px 14px; font-size: 15px; background: #2438C91F; color: var(--ink); }
+.go, .stack > * + * { margin-top: 12px; }
+.stack button { width: 100%; }
+.note { font-size: 15px; font-weight: 500; }
+.say { color: #A80F26; margin-top: 10px; }
+.foot { margin-top: 18px; text-align: center; }
+.foot button { background: transparent; color: var(--cream); text-decoration: underline; text-underline-offset: 4px; }
+.mid { justify-content: center; text-align: center; }
+.face { position: relative; width: 190px; margin: 66px auto 18px; }
+.face img, .face canvas { display: block; width: 190px; height: 190px; border-radius: 50%; border: 8px solid var(--cream); background: #FFC94D; object-fit: cover; }
+.face::before { content: ""; position: absolute; left: 50%; top: -52px; width: 86px; height: 78px; margin-left: -43px; background: repeating-linear-gradient(20deg, var(--lime) 0 13px, var(--cream) 13px 22px); clip-path: polygon(50% 0, 100% 100%, 0 100%); z-index: 1; }
+.who { font-size: 46px; line-height: 1.12; margin-top: 4px; color: var(--cream); }
+.who.long { font-size: 32px; } .who.xlong { font-size: 25px; }
+.wish { background: var(--cream); border-radius: 26px; padding: 18px 20px; margin-top: 16px; font-size: 20px; overflow-wrap: anywhere; white-space: pre-line; }
+.wish b { display: block; margin-top: 8px; font-size: 16px; }
+#cake { display: block; width: 100%; height: 170px; margin-top: 8px; cursor: pointer; touch-action: manipulation; }
+#own { background: transparent; box-shadow: inset 0 0 0 3px var(--cream); }
+#mute { position: fixed; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); min-height: 44px; font-size: 14px; padding: 6px 14px; background: #0F144099; }
+.hint { color: var(--cream); font-size: 15px; font-weight: 500; margin-top: 18px; }
+</style>
+</head>
+<body>
+<noscript><div class="screen mid"><h1 class="on">Birthday Game</h1><p class="hint">Yahan game nahi chal sakta. Android par is file ko Chrome se kholo. iPhone ka file preview game nahi chalata.</p></div></noscript>
+
+<template id="ui">
+<canvas id="field" aria-hidden="true"></canvas>
+
+<form id="make" class="screen" autocomplete="off" hidden>
+  <h1 class="on">Dost ko uska apna game bhejo</h1>
+  <div class="plate">
+    <label for="name">Dost ka naam</label>
+    <input id="name" type="text" placeholder="Jaise: Golu" enterkeyhint="next">
+    <span class="lab">Dost ki photo</span>
+    <div class="crop">
+      <canvas id="crop" width="264" height="264" role="img" aria-label="Photo aise dikhegi. Ungli se khiskao."></canvas>
+      <div>
+        <button type="button" id="pick">Photo chuno</button>
+        <input id="photo" type="file" accept="image/*" hidden>
+        <p id="cropsay">Na ho to hasta chehra lagega.</p>
+        <input id="zoom" type="range" min="1" max="5" step="0.01" value="1" aria-label="Chehra bada karo" hidden>
+      </div>
+    </div>
+    <label for="wish">Uske liye do line</label>
+    <textarea id="wish" rows="3"></textarea>
+    <div class="chips" id="chips"></div>
+    <label for="from">Tumhara naam</label>
+    <input id="from" type="text" placeholder="Jaise: Pinky" enterkeyhint="done">
+    <p class="say" id="makesay" role="alert"></p>
+    <button class="go" type="submit">Game banao</button>
+  </div>
+  <p class="hint">Photo aur naam isi phone par rehte hain. Kahin upload nahi hote.</p>
+  <div class="foot"><button type="button" id="got">Mujhe game file mili hai, kholo</button><input id="gotfile" type="file" accept=".html,.htm,text/html" hidden></div>
+</form>
+
+<div id="ready" class="screen" hidden>
+  <h1 class="on" id="readyhead"></h1>
+  <div class="plate stack">
+    <button class="go" id="share" hidden>File bhejo</button>
+    <button class="go" id="save">File download karo</button>
+    <button id="try">Pehle khud khel kar dekho</button>
+    <button class="line" id="edit">Kuch badalna hai</button>
+    <p class="note" id="saved" role="status"></p>
+  </div>
+  <div class="plate note">
+    <p><b>WhatsApp par:</b> chat kholo, attach, Document, phir ye file chuno.</p>
+    <p style="margin-top:10px"><b>Dost ka phone Android hai:</b> file dabaye aur Chrome chune. "HTML Viewer" chunega to sirf card dikhega.</p>
+    <p style="margin-top:10px"><b>iPhone hai:</b> file dabane par birthday card dikhta hai, game nahi chalta. <span id="iphone"></span></p>
+  </div>
+</div>
+
+<div id="intro" class="screen mid" hidden>
+  <p class="on" id="introfrom"></p>
+  <div class="face" data-face></div>
+  <h2 class="who" id="introname"></h2>
+  <p class="on" style="margin:14px 0 20px">Ungli se khisko. Cake khao, hari mirch se bacho.</p>
+  <button class="go" id="play">Khelo</button>
+</div>
+
+<div id="end" class="screen mid" hidden>
+  <p class="on" id="result"></p>
+  <div class="face" data-face></div>
+  <p class="on big" style="font-size:26px">Happy Birthday</p>
+  <h2 class="who" id="endname"></h2>
+  <div class="wish"><span id="endwish"></span><b id="endfrom"></b></div>
+  <canvas id="cake" role="button" tabindex="0" aria-label="Candle bujhao"></canvas>
+  <p class="on" id="blow">Candle dabao aur bujhao</p>
+  <div class="stack" style="margin-top:16px"><button class="go" id="again">Phir se khelo</button><button id="own">Main bhi kisi ke liye banaunga</button></div>
+</div>
+<button id="mute" hidden>Awaaz band karo</button>
+<canvas id="burst" aria-hidden="true"></canvas>
+</template>
+
+<script id="data" type="application/json">null</script>
+<script id="app">
+'use strict';
+// ===== YAHAN SE BADLO =====
+const GAME = { seconds: 35, mirchi: 3 };
+const WISHES = ['Tu cake kha, bill main bhar dunga. Shayad.', 'Ek saal aur bada, dimaag wahi purana. Khush reh!', 'Jo maange wo mile. Bas mera charger mat maangna.'];
+const YUM = ['Ek aur!', 'Mast!', 'Pet mein jagah hai!', 'Aur khila!', 'Kya baat!', 'Diet kal se!'];
+const OUCH = ['Mirchi!', 'Paani! Paani!', 'Muh jal gaya!'];
+// ==========================
+
+// Sounds: Kenney Interface Sounds, CC0 1.0, kenney.nl
+const SOUND = { pop: 'SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+zDEAAAHXDVGVYwAAQ6PcDcgwAMVWgLloPqbuPL9Sh2HIZ25bD0vwSEynNKTOcBLAxC8Cmj8c+pSAAaD4fm1BiU8/ynv6P8CHNAf5R3f0WWAJAkRKVXbDYAAAAAAfBaNY9ELCu+QEZSrJpm1aZAejaJxacxk5ttaq/lOeZT2Mt3Ht4nqlKNCecdCipv/xOZjCOBVlAA/pACauAD/+zLEBABInIdjvQYAEPIZbHRwsbskpq3/dI6Ui4OBa55S/Wpsjtt6bbLVrVacratLgLH4eiEXSsVTIdBwEECZbCQEBEMDAnk8/aCI53iDv6BAwAANUCSIDP/+yCiIQwMIw9r8TX/MlhWIsQiWAUUBGIoikocTpAJ6EeNggUF69evuiWexy+1L8/G6498raoAAPkSKoABL///1Y4hV//syxAcACFTnVUUFlRkYoKZ9Mpo4nYRgeGzin+mI7NBEH8bKGEOEhY8uXLly5d7Ty2kbsDIJAyBgE5sDQmCGDcdyYYGB442vkIhESAVEA4AAAWAMlrvX7Vpff/f///xE2IirGN6CQsowAiCyzPUtvrR97GeWSlRIKXNHNJEiUSN0iDCQYJHhDhB5NZQEJxu6Dmutt1scABAMsX3be//7MsQGgAdxHyWqBNHJEiNhVWCmOTVb17+Zss1/L/vv//+///zR0sFE8///NwkiRlG5/I+WJFBSzQCRRIkSVkcOtGpwgAABaXpUOVuvZaF1662uzW18rmZyPRlf/SflceA1qdYiFjCGJFGkSK4X/qEUikEWYVtItSFU1WaZySxMnGUoSa1qh5eQim+JYJAuWPI1A7pjjQ1OzJeatDz/+zDECoNIBQ8ELqRgiPmGoIHMpBC+o0bzI5Zfpfw1pZpKS/nJ2GVv5bc/1/a76kdKXX/1Pb1OdaMzHKDXoNKSHfLyIzQSQggZCtSLEnhBQUDwZIjqjZ5ZqeSdS/NiYHI8CvFVGTiRYnGLP+UkygEMue3QXXIHyG+wT+kzbiyKAGASiVQCXETxQptojAykbAwMklEYTdQEn+eQWIP/+zLEDoKF5A8I7DwAUK6B3UzEmABSuNjmuAx1ip76P9T+6nBV+ws5AAFD2JB4JJFgIKhkFiQUJAVgCYmgU6vo1d4oa1ERiLH3KSLGmVpdx/S3rkxBTUU0LjCqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//syxCUDwAABpAAAACAAADSAAAAEqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg==', wrong: 'SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+zDEAAAHhGVXVMOAAQaULMMi8AAAAIAAAIwAJg3J7xIBAAAAgiH69evvf5lvmGajcH4PwfiWNz2/HAeAPAeD8bnn/4gBAEPBMHwfP//5Tw+GrgvkiPgwC9AN/JgEeSEmm38W+Mu5xzqRWKqY6bsb7J/nlQ51mCt710OfQq1zr33m9v66cq0xBxiWtcWtv95oGqGw2WwgADQAvVX/+zLEBIAImD1nnYSAMQ4IrDK0YAa1CcBBBxrUFKbPtDNFOtbgxQB/S76TxERhUUxThjS02VDxgSPjgKAQkWj3iU71FhAeDNKjz79lJlMOiymVdkiSM3gIWMoLmF8m+srmdAKBkSzNMBDDmHGa09UPxgJOJHaWqtf4bMkRhYGh0GAKIgaHv4hcoOqDXKhr+dEQdU8FVWtyZPG4W/Tr//syxAQACED9WhmFAAEMkO43kpAAkkrvXl/mIFne9FoGaKmDW/+Z/s6En/i2PycAQF5/+1ScdAk//wQAGwvycsef//+Y0kYwWyc//5wuICkUA7bYIAgBiJE1S6NoEAoGtVjGMc+/LnUII5o21CRMnKIlW2XoUQ26PlKKsY30lUSqy6j0SbiIqAjwNB3/9l+dng0qRAMjZBAAKgB/Nf/7MsQFAAjcZ1mnsMcBDoaqtp5gAB+CSF3HCcpcTA4MiIYIB3ATHy2pDokmgxw/M01Uzu1NUxIkvz7NRo8NJOAkaBoxw3Zep7RRrdKamidHkh5btrsSqCtvAPEpwcrQfylNKy5VStbFcro6hhXNI4DUxKjwlDQNL88GhFEoNHhLPV63LBXEQ4OiIGgaDrRKGpX2xFLBqi2HGnEQKHT/+zDEA4AIZJU5uZUAAPsPYwOeYAA6AgCAAAAE0pgPgUPPa0FJc987ZmBCQX81p7X7o08g/GILIbfe4DATAWQL/t4NYXAzBpD//8eEwbAn9caXYFMEiPsYIKUJCcLUrVahqGssWCwq0lr/1RJKf5IoscSliRIkk4KAUnNnGqqz9zSKJ3zold8RBzEoKvpxKCtMQU1FNC4wVVVVVVX/+zLEBgPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV', done: 'SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+zDEAAAHOCdCdZCAARcP67c00AIAAFQA21zTLDA0lDKWOCY6qDiaAzDV7Lhs7a+78Py+2hACAITnBM/icEHSgJg/kwQdp8EAx/d/wQBAAEGOQBgMCAQCAAAAABMo065eIN1xYeoHQDuEpr4lr80JYyJCx9XgBYgA98FpHcMN+MMTR6j1/ySHsPYxLv/l1IvBU79GpSICgCxgPgj/+zLEA4MHsCUkPeAAEQQD4wnP6EhGFSIkYp4qBkIusHzqYGYkopBhag1GDGC8YGwF5gPAPmA4ACAQCXvyynq6gk97anrf9fd///6ABQwaHhjwGGfSicibBiCobicF6JHGFMgYpgdgDMfWqbF+ZhYY9CY5+7FOEw4IiyFLr5bZ+tkupwxS/u/bZ//uTqUycKTBReMZrk0ltjCqUf01//syxAgDCGQjFg5/QkExh2ONz3RAUcZsMG1BYTAxAMI6vczKs3Ro0Ys0SUmEZ7qElBiCB8WOU+GQB03ej8bcUmm0/Fo77qLUgAEg0GiA4YQHAFXZzGXmPLyObIzxB5wwZ6/xZxqCJvq/4CiIxqDBOgwiA4tgXYgu7IJW/8Nz8olEsw+8TeIAiSqCxv9nV/o+////ZvUgAq2SyQNoAP/7MsQEAAhcRUWt6SixEIVj6a9wiNdRtRVCgKZQomzM5qCCfZiHDj1MaNCZcYcdQaMEXJRNQVqBUlgRComfaFr26SJEHQaPRE8RP3fs/u/UAAAacQQVA9EQBmCBGZGmocHp1mIsLkc5dMRpsDAGHMMcZm0hj0imCgUgnbo2V/JfN2MgqGod2N5XIWWer+n16P//3ZcygASUICMTgQn/+zDEBIIIECkWDn+kAPIEZPWfbIwGCUOYekBgHYfCYOg6gmUF1meo/nDIRGiAJgIviYRRIHkLWPOpEKE9//1u/ZZuyHH4rKxT9tn+4EOyqhAgDwjqsmT5CCjgNMHcJY0/liDKhAiMDcK83TZMfHgMAqmay70pCr7y6VUyd/0Snq/o/d9H7VSdiSZMBoaXmEQAaxIGgIJgIgDnNTf/+zLECYNIRDscDftkgSWHpAW/bJA4a3RdRhbFbGQQQcYfIrJ2oCY4EGPGhQYNusOyyK1pZOV43b1T04gcUKAh+49+pZQMgsQAokZibCxWY9DmLYVWZ0ySpl5GrmYW+cbGBr5gqBsHqwhqJYYGEmOBZgQCuRiMVgKejMO4SqXc1aD0Sh1vpav9W/////6VoUUCJBiT6tKRtAosYYjn//syxAeDB+BBHk36hkEFB+MBn2iQckhixhlGNCmQdt54Zi5hLAexyBsTQGUDgHAg5UeymXidtr8xXfT9H2dd3+//s6fpI9WsKZlwDFNNywwUwhTFmAwMXQDcxWWLT4/acMX0Nk80A0psxAYtmiokO4dJbr5f/4d/7j/9TuyP5xH00Vf6dvoVIkyMv81lL4ABJj6IeAKmLYGGYwCj5//7MsQLAAdMPxwN+0ZA+4fnsY5kzkTIEGKoFOdmEaY2Amxb1u0pdKzapJ6kww7nnnaT/3+n2f9v/WCwAA3PwgCTf8rZWaav+RTLfmEiAcGSYkB3GAhxyXB3BiloDzsGERhsEMhbd/5/sYdt34flYGORAGG+8j//+hVXMhW77YAAAXvlMMpCqldlR5ymxKBLqMEABDGLYfskY6FAEFj/+zDEEgAHiEdXrPGMcNoGJBm/YYAIBwEEUZ4mEMB0ZDtFh0ZGR89NgKhqS3pADAkgFYx/71lfblBZf12xIBFgIyYPOd+jclClMN8A4IBIFFDGy9Sg0ppgk9y3dtbqf2/Z1/+tgBAAYo/lLYeXMoaOgBDAC4VBYMBgkszrEejBaBjLACCTAKXAeaRGXmnb7vL+S///96v//+wrGX//+zLEHANGoDMcSntFAOuL40HPUYD/7qU9iVsoL/mAgYYfHJpC4Gpgi+YVwKxgTgPgYcWBjiQB7oLHxwE2cTQurbt/rPf7vr//7vs/0iVQLKIJAgFbWmmm9eitNja+luYHFhx0dI1gUAmpCAEzrS6PDC7DJIbf9xL27agwUKdH/+Q/u////oAAA7ACsNjjjjjjyVSlcqxUEowIDHRu//syxCgARzA/M0bzBvDoCSTlrmHAOJ8qI85AAbMhIU4ZCjI4UA3zUk0HL0zkMw7eppdau0tK//6KBBGCuR/Ksv7UsfnzedjbwFpljsufMx4+Mx1TWBJd7iO/SAZyWvt1f/J/7j/d9KP5b/3f6h9x8klXQJGiElghZWRSGWIwE0lsRpzC15qKoWvrILYIAUNCIes6RKjTpFanRLUeR//7MsQyA0acfxxM7EPA1QajAPTkYG//yX//9lUAIMBYKiIZDw2ICMEEFlFmXFxmzVlgMGCBgqIwT4qKCwsLC31ioqK/iwsLCrPxUWFlTEFNRTQuMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+zDEQIPGEECwpJhnAAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=', accent: 'SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+zDEAAAHdEckFcSACRIPsj8ypgI2EmjIwnNPvk5vWzsdROVvc1yeTH4RaHBpddDeDF2Lsa5DksmuKwuGxWTo5wggQIEDEHB4eHn+AABn+HgiFNPdrYMAMAcDAUAAAAAGReLVMZak1V7i9VWE+3vnQyaSuHf2FEBWY3ABBcg2/gsisIoRX+IEL0G0VhFf+PjQVEX55aoAAAAUIaj/+zLEAwIIFCMdneEAIOSFIp3uZEBhiFiBmOQWmaHU15rcouGT+LAYS4BBgSAgmBsA2xx2C0y6pumkX0aAakKLk/+tkMqZ7nfQL0//6Lt3QMEklGgyEQOzCJDgMbqDMwZgoDjBFMsgw6AxopXD8KYzXKbePN1qZ9Nwvo3afa3r/1SCv23ZLb6PvgAAIQACAPpxj2OxjULmmgUEOG+o//syxAoCB9gZDS77YAC2guLlzJhIRRBCKRCSgjWIJuBoJjL2kaVipuvdVnN+x0q59Cq2iuhs2wfbzN3NvzjUMvrqasBfbAwWMoEE8QSRsxKNzIHCDLIW21ZkDrV2OtrK/7/6lVN9u9yvG6N5UnUACAAAAweivBgAZhJDxt4P4Gou92I3SWD4nSt6FR4qmqAZV5xbhd7WJw+m5jnLYv/7MsQXggfcFQsvdwABAQIhHe6YCMkLpsF48WG5VFb+apjnMz0AAQAIB6fceANMH56MZhBQWhkBGh8GWE5yVQU3AdlaQscekMIMD4XaHRdYVrpNxPsSk/mLDxnFqyy1jQ0oau4NqgBAABB/mMRgmMJiuxRkSH5MLxehlD2z9u4MRAT77RTBSgnF24e26jm8MnSRqVFU7hC6pdb3E5z/+zDEG4AHiBcK1dEAAZqmoYM60ADFEEG/BA/bQQoG8/XN4oHM/fLYrC2F9kfS6aa+//mFPUuJwWrT6hMAsD+7qWuOQoJVutpibrPMQ0SXIZqqkt1oK2l83zySF0WnFoII1OXCA5cNLMpl9Sls/agbz59jdNTrQrd/sza/nlIHkj0ABABCSAAAAAA99C8rSYc/1/L2j9X/XAuvC7//+zLEDYAKCK0rOZWAAAAANIOAAATjvGxteCWCSPV9fkKGo5BESdMf47BvGweh5j//9x5Y+9Cfn//00UqOrnOzygOBUDAP/g4DpBVMQU1FNC4wVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV' };
+
+const $ = id => document.getElementById(id);
+const C = { bg: '#2438C9', deep: '#1C2CA6', ink: '#0F1440', red: '#E92C45', lime: '#8BE04E', leaf: '#3E9B2C', cream: '#FFF4E0', gold: '#FFC94D', bake: '#E9A23B' };
+const FONT = 'ui-rounded, "Arial Rounded MT Bold", "Baloo 2", "Noto Sans Devanagari", system-ui, sans-serif';
+const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), any = a => a[Math.floor(Math.random() * a.length)];
+const PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/;
+
+// ----- text: poore akshar par kaato, Hindi aur emoji toote nahi -----
+const letters = s => typeof Intl !== 'undefined' && Intl.Segmenter ? Array.from(new Intl.Segmenter('hi', { granularity: 'grapheme' }).segment(s), x => x.segment) : Array.from(s);
+const clean = (s, max, lines) => {
+  s = String(s == null ? '' : s).replace(lines ? /[\u0000-\u0009\u000b-\u001f\u202a-\u202e\u2066-\u2069]/g : /[\u0000-\u001f\u2028-\u202e\u2066-\u2069]/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  const l = letters(s);
+  return l.length > max ? l.slice(0, max).join('').trim() + '…' : s;
+};
+const esc = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const sizeClass = s => { const n = letters(s).length; return n > 22 ? ' xlong' : n > 11 ? ' long' : ''; };
+const tidy = d => ({ name: clean(d.name, 40) || 'Dost', from: clean(d.from, 40), wish: clean(d.wish, 180, true) || WISHES[0], photo: PHOTO.test(d.photo || '') ? d.photo : '' });
+
+// ----- file jo dost ko jaati hai: yahi page, bas naam aur photo ke saath -----
+const CSS = $('css').textContent, UI = $('ui').innerHTML, APP = $('app').textContent, CSP = document.querySelector('meta[http-equiv]').content;
+const fileFor = d => {
+  const online = location.protocol === 'https:' ? location.href.split(/[?#]/)[0] : '';
+  const face = d.photo ? '<img id="pic" alt="" src="' + d.photo + '">' : '<img id="pic" alt="" src="' + drawnFace() + '">';
+  return '<!DOCTYPE html>\n<html lang="hi-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="' + CSP.replace(/"/g, '&quot;') + '"><meta name="theme-color" content="#2438C9"><title>Happy Birthday ' + esc(d.name) + '</title><style id="css">' + CSS + '</style></head><body>\n' +
+    // Ye card tab dikhta hai jab phone game na chalaye (iPhone preview, Android HTML Viewer)
+    '<div id="card" class="screen mid"><div class="face">' + face + '</div><p class="on big" style="font-size:26px">Happy Birthday</p><h2 class="who' + sizeClass(d.name) + '">' + esc(d.name) + '</h2><div class="wish">' + esc(d.wish) + (d.from ? '<b>' + esc(d.from) + '</b>' : '') + '</div><p class="hint">Is file mein tumhare naam ka game bhi hai. Android: file ko Chrome se kholo. iPhone: ' + (online ? 'Safari mein ' + esc(online) + ' kholo, "Mujhe game file mili hai" dabao aur ye file chuno.' : 'yahan sirf card dikhta hai, game kisi Android phone ya computer par khulega.') + '</p></div>\n' +
+    '<template id="ui">' + UI + '</template>\n<script id="data" type="application/json">' + JSON.stringify({ name: d.name, from: d.from, wish: d.wish, hasPhoto: !!d.photo }).replace(/</g, '\\u003c') + '<\/script>\n<script id="app">' + APP + '<\/script>\n</body></html>';
+};
+const readFile = text => {
+  const doc = new DOMParser().parseFromString(text, 'text/html'), s = doc.getElementById('data'), p = doc.getElementById('pic');
+  const d = JSON.parse(s.textContent);
+  if (!d || typeof d.name !== 'string') throw new Error('data');
+  return tidy({ name: d.name, from: d.from, wish: d.wish, photo: d.hasPhoto && p ? p.getAttribute('src') : '' });
+};
+
+let D = JSON.parse($('data').textContent);
+if (D) D = tidy({ name: D.name, from: D.from, wish: D.wish, photo: D.hasPhoto ? $('pic').getAttribute('src') : '' });
+if ($('card')) $('card').remove();
+document.body.appendChild($('ui').content.cloneNode(true));
+
+// ----- awaaz -----
+let AC = null, muted = false; const buf = {};
+function wake() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  const K = window.AudioContext || window.webkitAudioContext; if (!K) return;
+  try { AC = new K(); } catch (e) { return; }
+  for (const k in SOUND) {
+    const b = Uint8Array.from(atob(SOUND[k]), c => c.charCodeAt(0));
+    AC.decodeAudioData(b.buffer, x => { buf[k] = x; }, () => {});
+  }
+}
+function sound(k, rate) {
+  if (muted || !AC || !buf[k]) return;
+  const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = buf[k]; s.playbackRate.value = rate || 1; g.gain.value = .5; s.connect(g).connect(AC.destination); s.start();
+}
+$('mute').onclick = () => { muted = !muted; $('mute').textContent = muted ? 'Awaaz chalao' : 'Awaaz band karo'; };
+
+// ----- drawing -----
+const field = $('field'), g = field.getContext('2d'), burst = $('burst'), b2 = burst.getContext('2d');
+let W = 0, H = 0, U = 1, dpr = 1;
+function fit() {
+  W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); U = clamp(Math.min(W / 375, H / 667), .7, 1.5);
+  for (const c of [field, burst]) { c.width = W * dpr; c.height = H * dpr; }
+}
+addEventListener('resize', fit); fit();
+const dot = (c, x, y, r, f) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = f; c.fill(); };
+const oval = (c, x, y, a, b, f) => { c.beginPath(); c.ellipse(x, y, a, b, 0, 0, TAU); c.fillStyle = f; c.fill(); };
+const box = (c, x, y, w, h, r, f) => { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.fillStyle = f; c.fill(); };
+const poly = (c, p, f) => { c.beginPath(); p.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fillStyle = f; c.fill(); };
+const text = (c, s, x, y, size, f, al) => { c.font = '900 ' + size + 'px ' + FONT; c.textAlign = al || 'center'; c.textBaseline = 'middle'; c.fillStyle = f; c.fillText(s, x, y); };
+
+const DRAW = {
+  cake(c, s) {
+    poly(c, [[-s, -s * .1], [s, -s * .45], [s, s * .75], [-s, s * .75]], C.bake);
+    poly(c, [[-s, s * .22], [s, s * .06], [s, s * .32], [-s, s * .46]], C.red);
+    poly(c, [[-s, -s * .14], [s * .5, -s * .85], [s, -s * .45], [s, -s * .12], [-s, s * .14]], C.cream);
+    dot(c, s * .32, -s * .8, s * .28, C.red); dot(c, s * .24, -s * .88, s * .08, C.cream);
+  },
+  laddoo(c, s) {
+    dot(c, 0, 0, s * .86, C.gold);
+    for (const p of [[-.4, -.3], [.1, -.5], [.45, -.1], [-.1, 0], [-.5, .25], [.25, .4], [-.12, .56]]) dot(c, p[0] * s, p[1] * s, s * .1, C.bake);
+    dot(c, s * .12, -s * .14, s * .1, C.lime);
+  },
+  gift(c, s) {
+    box(c, -s * .9, -s * .4, s * 1.8, s * 1.25, s * .16, C.red); box(c, -s * .2, -s * .4, s * .4, s * 1.25, 0, C.cream);
+    box(c, -s, -s * .6, s * 2, s * .42, s * .12, C.cream);
+    c.lineWidth = s * .2; c.strokeStyle = C.gold; c.beginPath(); c.ellipse(-s * .36, -s * .82, s * .34, s * .2, .5, 0, TAU); c.ellipse(s * .36, -s * .82, s * .34, s * .2, -.5, 0, TAU); c.stroke();
+  },
+  mirchi(c, s) {
+    c.beginPath(); c.moveTo(-s * .42, -s * .7); c.bezierCurveTo(-s * .75, s * .3, -s * .1, s * 1.1, s * .75, s * 1.25); c.bezierCurveTo(s * .4, s * .7, s * .42, s * .1, s * .42, -s * .7); c.closePath(); c.fillStyle = C.lime; c.fill();
+    c.beginPath(); c.moveTo(-s * .16, -s * .5); c.quadraticCurveTo(-s * .3, s * .2, s * .1, s * .7); c.lineWidth = s * .13; c.lineCap = 'round'; c.strokeStyle = C.cream; c.stroke();
+    oval(c, 0, -s * .72, s * .5, s * .2, C.leaf); c.beginPath(); c.moveTo(0, -s * .75); c.quadraticCurveTo(0, -s * 1.15, s * .32, -s * 1.25); c.lineWidth = s * .2; c.strokeStyle = C.leaf; c.stroke();
+  }
+};
+function smile(c, r, open, sad) { // photo na ho to ye chehra
+  dot(c, 0, 0, r, C.gold);
+  dot(c, -r * .36, -r * .12, r * .13, C.ink); dot(c, r * .36, -r * .12, r * .13, C.ink); dot(c, -r * .32, -r * .17, r * .04, C.cream); dot(c, r * .4, -r * .17, r * .04, C.cream);
+  oval(c, -r * .62, r * .2, r * .16, r * .1, '#E92C4570'); oval(c, r * .62, r * .2, r * .16, r * .1, '#E92C4570');
+  if (open > .05) { oval(c, 0, r * .36, r * .32, r * (.12 + .3 * open), C.ink); oval(c, 0, r * (.42 + .16 * open), r * .2, r * .12, C.red); }
+  else { c.beginPath(); c.arc(0, sad ? r * .62 : r * .16, r * .36, sad ? Math.PI * 1.2 : .15 * Math.PI, sad ? Math.PI * 1.8 : .85 * Math.PI); c.lineWidth = r * .1; c.lineCap = 'round'; c.strokeStyle = C.ink; c.stroke(); }
+}
+function drawnFace() { const c = document.createElement('canvas'); c.width = c.height = 240; const x = c.getContext('2d'); x.fillStyle = C.gold; x.fillRect(0, 0, 240, 240); x.translate(120, 120); smile(x, 118, .5); return c.toDataURL('image/jpeg', .85); }
+
+let pic = null;
+function loadPic() { pic = null; if (D && D.photo) { const i = new Image(); i.onload = () => { pic = i; }; i.src = D.photo; } }
+
+// ----- khel -----
+let mode = 'make', G = null, target = null, keys = 0;
+const newGame = () => ({ t: 0, x: W / 2, vx: 0, eaten: 0, points: 0, burnt: 0, hot: 0, gulp: 0, items: [], bits: [], words: [], next: .25, count: 0, splat: [], over: 0, row: 0, shake: 0 });
+const headR = () => 41 * U;
+const belly = () => (34 + 42 * Math.min(1, G.eaten / 38)) * U;
+const lane = () => { const w = Math.min(W, 520 * U); return [(W - w) / 2, (W + w) / 2]; };
+const ground = () => H - 74 * U;
+const bodyY = () => ground() - 26 * U - belly() * .82;
+const headY = () => bodyY() - belly() * .72 - headR() * .72;
+
+function spawn() {
+  const p = G.t / GAME.seconds, [a, b] = lane(), m = 34 * U; G.count++;
+  let kind = 'cake';
+  if (G.count > 3 && Math.random() < .15 + .09 * p) kind = 'mirchi'; else if (G.count % 13 === 0) kind = 'gift'; else if (Math.random() < .34) kind = 'laddoo';
+  let x = rnd(a + m, b - m);
+  // mirchi kabhi kabhi seedhi tumhare upar aati hai, par hamesha bachne ka samay hota hai
+  if (kind === 'mirchi' && Math.random() < .3) x = clamp(G.x + rnd(-20, 20) * U, a + m, b - m);
+  G.items.push({ kind, x, y: -40 * U, v: H * (.34 + .3 * p) * rnd(.9, 1.12), s: (kind === 'gift' ? 25 : 23) * U, a: rnd(-.3, .3), w: rnd(-1.6, 1.6) });
+  G.next = (.6 - .26 * p) * rnd(.8, 1.2);
+}
+const crumbs = (x, y, col, n) => { for (let i = 0; i < n; i++) G.bits.push({ x, y, vx: rnd(-150, 150) * U, vy: rnd(-260, -60) * U, r: rnd(2, 5.5) * U, col: any(col), life: .7 }); };
+const word = (s, col) => { G.words = [{ s, col, t: 0 }]; };
+
+function step(dt) {
+  if (!G.over) {
+    G.t += dt; G.next -= dt; if (G.next <= 0 && G.t < GAME.seconds - .8) spawn();
+    if (G.t >= GAME.seconds) finish(false);
+  } else { G.over += dt; if (G.over > 1.5) return showEnd(); }
+  const [a, b] = lane(), old = G.x, m = Math.max(headR(), belly() + 14 * U);
+  if (keys) target = clamp((target == null ? G.x : target) + keys * 520 * U * dt, a + m, b - m);
+  if (target != null && !G.over) G.x += (clamp(target, a + m, b - m) - G.x) * (1 - Math.exp(-dt * 20));
+  G.vx += ((G.x - old) / dt - G.vx) * Math.min(1, dt * 12);
+  G.hot = Math.max(0, G.hot - dt); G.gulp = Math.max(0, G.gulp - dt * 4); G.shake = Math.max(0, G.shake - dt * 3);
+  for (const i of G.items) {
+    i.y += i.v * dt; i.a += i.w * dt;
+    const k = i.kind === 'mirchi' ? -.35 : .5; // mirchi ko poora chhoona padta hai, cake paas se bhi mil jaata hai
+    const head = Math.hypot(i.x - G.x, i.y - headY()) < headR() + i.s * k, tum = Math.hypot((i.x - G.x) / (belly() + i.s * k), (i.y - bodyY()) / (belly() * .86 + i.s * k)) < 1;
+    if (!G.over && (head || tum)) {
+      if (i.kind === 'mirchi') {
+        if (G.hot > .25) continue;
+        i.gone = 1; G.burnt++; G.hot = 1.1; G.shake = 1; G.row = 0; sound('wrong'); word(any(OUCH), C.lime); crumbs(i.x, i.y, [C.lime, C.leaf], 10);
+        if (G.burnt >= GAME.mirchi) finish(true);
+      } else {
+        i.gone = 1; G.eaten++; G.row++; G.gulp = 1; sound(i.kind === 'gift' ? 'accent' : 'pop', 1 + Math.min(G.row, 12) * .035);
+        crumbs(i.x, i.y, i.kind === 'laddoo' ? [C.gold, C.bake] : [C.cream, C.bake, C.red], i.kind === 'gift' ? 22 : 8);
+        if (i.kind === 'gift') { G.eaten += 2; word('Gift! +3', C.gold); } else if (G.row % 5 === 0) word(any(YUM), C.cream);
+      }
+    } else if (i.y > ground() + 12 * U) { i.gone = 1; if (i.kind !== 'mirchi') G.row = 0; if (G.splat.length > 16) G.splat.shift(); G.splat.push({ x: i.x, col: i.kind === 'mirchi' ? C.lime : i.kind === 'laddoo' ? C.gold : C.cream, s: rnd(12, 20) * U }); }
+  }
+  G.items = G.items.filter(i => !i.gone);
+  for (const p of G.bits) { p.life -= dt; p.vy += 900 * U * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+  G.bits = G.bits.filter(p => p.life > 0);
+  for (const w of G.words) w.t += dt; G.words = G.words.filter(w => w.t < .9);
+}
+function finish(burnt) { G.over = .001; G.lost = burnt; G.items = []; G.hot = burnt ? 2 : 0; word(burnt ? 'Teen mirchi!' : 'Pet full!', burnt ? C.lime : C.cream); sound(burnt ? 'wrong' : 'done', burnt ? .7 : 1); }
+
+function room(t) {
+  g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+  // jhandiyan
+  for (let row = 0; row < 2; row++) {
+    const y0 = (row ? 168 : 104) * U, n = Math.ceil(W / (46 * U)) + 1;
+    for (let i = 0; i < n; i++) { const x = (i - .5 + row * .5) * 46 * U, k = Math.sin((x / W) * Math.PI), y = y0 + k * 34 * U, sw = Math.sin(t * 1.6 + i * .7 + row) * 4 * U; poly(g, [[x - 17 * U, y], [x + 17 * U, y], [x + sw, y + 34 * U]], C.deep); }
+  }
+  g.fillStyle = C.ink; g.fillRect(0, H - 74 * U, W, 74 * U);
+}
+function person(t) {
+  const B = belly(), by = bodyY(), hy = headY(), r = headR(), lean = clamp(G.vx / (900 * U), -.3, .3), sq = Math.sin(G.gulp * Math.PI) * .12;
+  const walk = Math.sin(t * 16) * clamp(Math.abs(G.vx) / (200 * U), 0, 1);
+  g.save(); g.translate(G.x, 0);
+  for (const s of [-1, 1]) { box(g, s * 15 * U - 8 * U, by + B * .55, 16 * U, ground() - by - B * .55 + 4 * U + Math.min(0, s * walk * 9 * U), 8 * U, C.cream); oval(g, s * 18 * U, ground() + 4 * U + Math.min(0, s * walk * 9 * U), 15 * U, 7 * U, C.lime); }
+  g.lineCap = 'round'; g.lineWidth = 15 * U; g.strokeStyle = C.red;
+  const up = G.over && !G.lost ? 1 : .35 + .1 * Math.sin(t * 6);
+  for (const s of [-1, 1]) { const ex = s * (B + 24 * U), ey = by - B * .2 - up * 46 * U; g.beginPath(); g.moveTo(s * B * .7, by - B * .3); g.quadraticCurveTo(s * (B + 18 * U), by - B * .1, ex, ey); g.stroke(); dot(g, ex, ey - 4 * U, 9 * U, C.gold); }
+  g.save(); g.translate(0, by); g.scale(1 + sq, 1 - sq); oval(g, 0, 0, B, B * .86, C.red);
+  g.fillStyle = C.cream; for (let i = -1; i < 2; i++) dot(g, 0, i * B * .3, 3.6 * U, C.cream); g.restore();
+  g.translate(0, hy); g.rotate(lean + (G.hot > 0 ? Math.sin(t * 50) * .07 : 0)); g.scale(1 + sq, 1 - sq);
+  dot(g, 0, 0, r + 4 * U, C.cream);
+  g.save(); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.clip();
+  if (pic) g.drawImage(pic, -r, -r, r * 2, r * 2);
+  else { const near = G.items.some(i => i.kind !== 'mirchi' && Math.abs(i.x - G.x) < 90 * U && i.y > hy - 200 * U); smile(g, r, G.hot > 0 ? .9 : near ? .8 : G.gulp > 0 ? .3 : 0, false); }
+  if (G.hot > 0) { g.globalAlpha = Math.min(.55, G.hot); g.fillStyle = C.red; g.fillRect(-r, -r, r * 2, r * 2); g.globalAlpha = 1; }
+  g.restore();
+  // topi
+  g.save(); g.translate(0, -r * .86); poly(g, [[-r * .5, 0], [r * .5, 0], [0, -r * 1.05]], C.lime); poly(g, [[-r * .36, -r * .3], [r * .24, -r * .54], [r * .12, -r * .8], [-r * .22, -r * .6]], C.cream); dot(g, 0, -r * 1.05, r * .15, C.cream); g.restore();
+  if (G.hot > 0) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const k = (t * 2.2 + i / 3) % 1; g.globalAlpha = (1 - k) * .9; dot(g, s * (r + 8 * U + k * 34 * U), -k * 26 * U, (5 + k * 9) * U, C.cream); g.globalAlpha = 1; }
+  g.restore();
+}
+function hud() {
+  const top = 16 * U, [a, b] = lane(), x0 = a + 16 * U, w = b - a - 32 * U, left = clamp(1 - G.t / GAME.seconds, 0, 1), L = Math.max(w * left, 12 * U);
+  // samay: ek candle jo jalti jaati hai
+  box(g, x0, top + 6 * U, w, 14 * U, 7 * U, C.deep); box(g, x0, top + 6 * U, L, 14 * U, 7 * U, C.cream);
+  const f = 1 + .15 * Math.sin(G.t * 22); oval(g, x0 + L + 3 * U, top + 12 * U, 7 * U, 11 * U * f, C.gold); oval(g, x0 + L + 3 * U, top + 15 * U, 3.5 * U, 6 * U, C.red);
+  text(g, String(G.eaten), x0, top + 52 * U, 44 * U, C.cream, 'left');
+  g.font = '900 ' + 44 * U + 'px ' + FONT; const tw = g.measureText(String(G.eaten)).width; text(g, 'khaye', x0 + tw + 8 * U, top + 58 * U, 18 * U, C.cream, 'left');
+  for (let i = 0; i < GAME.mirchi; i++) { g.save(); g.translate(b - 26 * U - i * 28 * U, top + 50 * U); g.globalAlpha = i < G.burnt ? 1 : .3; DRAW.mirchi(g, 13 * U); g.restore(); }
+}
+function paint(t) {
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); room(t);
+  if (mode === 'game' && G) {
+    const k = G.shake * 7 * U; g.save(); g.translate(Math.sin(t * 90) * k, 0);
+    for (const s of G.splat) oval(g, s.x, ground() + 20 * U, s.s, s.s * .32, s.col);
+    person(t);
+    for (const i of G.items) { g.save(); g.translate(i.x, i.y); g.rotate(i.a); DRAW[i.kind](g, i.s); g.restore(); }
+    for (const p of G.bits) dot(g, p.x, p.y, p.r, p.col);
+    g.restore(); hud();
+    for (const w of G.words) { const z = Math.min(1, w.t * 9), s = 46 * U * (z < 1 ? .6 + .5 * z : 1.0); g.save(); g.translate(W / 2, H * .33); g.rotate(-.05); let size = s; g.font = '900 ' + size + 'px ' + FONT; const m = g.measureText(w.s).width; if (m > W - 40) size *= (W - 40) / m; g.lineJoin = 'round'; g.lineWidth = 12 * U; g.strokeStyle = C.ink; g.font = '900 ' + size + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeText(w.s, 0, 0); text(g, w.s, 0, 0, size, w.col); g.restore(); }
+  }
+}
+
+// ----- birthday screen -----
+let conf = [], lit = [1, 1, 1, 1, 1], smoke = [];
+function confetti(n) { for (let i = 0; i < n; i++) conf.push({ x: rnd(0, W), y: rnd(-H * .5, -10), vx: rnd(-40, 40), vy: rnd(150, 330), a: rnd(0, 6), w: rnd(-7, 7), s: rnd(6, 12), col: any([C.red, C.lime, C.cream, C.gold]) }); }
+function paintBurst(dt) {
+  if (!conf.length && !burst.dirty) return;
+  b2.setTransform(dpr, 0, 0, dpr, 0, 0); b2.clearRect(0, 0, W, H); burst.dirty = conf.length > 0;
+  for (const p of conf) { p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.w * dt; b2.save(); b2.translate(p.x, p.y); b2.rotate(p.a); b2.fillStyle = p.col; b2.fillRect(-p.s / 2, -p.s * .3 * Math.abs(Math.cos(p.a)), p.s, p.s * .6 * Math.abs(Math.cos(p.a)) + 1); b2.restore(); }
+  conf = conf.filter(p => p.y < H + 20);
+}
+function paintCake(t, dt) {
+  const c = $('cake'), w = c.clientWidth, h = c.clientHeight; if (!w) return;
+  if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h); x.translate(w / 2, h);
+  oval(x, 0, -10, 150, 9, C.ink); box(x, -122, -78, 244, 68, 14, C.bake); box(x, -122, -48, 244, 13, 0, C.red); box(x, -122, -84, 244, 26, 13, C.cream);
+  for (let i = 0; i < 7; i++) box(x, -114 + i * 34, -72, 22, 22 + (i % 3) * 8, 11, C.cream);
+  for (let i = 0; i < 5; i++) {
+    const cx = -84 + i * 42; box(x, cx - 6, -126, 12, 44, 3, i % 2 ? C.lime : C.red);
+    if (lit[i]) { const f = 1 + .14 * Math.sin(t * 14 + i * 2); oval(x, cx, -139, 7, 12 * f, C.gold); oval(x, cx, -135, 3.4, 6, C.red); }
+  }
+  for (const s of smoke) { s.t += dt; x.globalAlpha = Math.max(0, 1 - s.t); dot(x, s.x + Math.sin(s.t * 6) * 5, -134 - s.t * 30, 3 + s.t * 6, C.cream); x.globalAlpha = 1; }
+  smoke = smoke.filter(s => s.t < 1);
+}
+function blow() {
+  if (!lit.some(Boolean)) return; wake();
+  lit = lit.map((v, i) => { if (v) smoke.push({ x: -84 + i * 42, t: 0 }); return 0; });
+  $('blow').textContent = 'Wish maang li? Ab asli cake kaato.'; confetti(120); sound('done');
+}
+$('cake').onclick = blow; $('cake').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); blow(); } };
+
+// ----- screens -----
+function show(id) {
+  mode = id; for (const s of ['make', 'ready', 'intro', 'end']) $(s).hidden = s !== id; $('mute').hidden = id !== 'game';
+  document.body.style.overflow = id === 'game' ? 'hidden' : ''; field.style.zIndex = id === 'game' ? 1 : ''; $('mute').style.zIndex = 2; scrollTo(0, 0);
+}
+function faces() {
+  for (const f of document.querySelectorAll('[data-face]')) {
+    f.textContent = '';
+    const i = new Image(); i.alt = ''; i.src = D.photo || drawnFace(); f.appendChild(i);
+  }
+}
+function named(el, s) { el.textContent = s; el.className = 'who' + sizeClass(s); }
+function openGame() { loadPic(); faces(); document.title = 'Happy Birthday ' + D.name; $('introfrom').textContent = D.from ? D.from + ' ne ye game sirf tumhare liye banaya hai' : 'Ye game sirf tumhare liye bana hai'; named($('introname'), D.name); show('intro'); }
+function start() { wake(); G = newGame(); target = null; show('game'); }
+function showEnd() {
+  $('result').textContent = G.lost ? 'Teen mirchi kha li, phir bhi ' + G.eaten + ' cheez' + (G.eaten === 1 ? '' : 'ein') + ' khayi!' : G.eaten ? G.eaten + ' cheezein khayi. Pet full!' : 'Kuch nahi khaya? Cake to banta hai.';
+  named($('endname'), D.name); $('endwish').textContent = D.wish; $('endfrom').textContent = D.from; $('blow').textContent = 'Candle dabao aur bujhao';
+  lit = [1, 1, 1, 1, 1]; smoke = []; show('end'); confetti(70); sound('accent');
+}
+$('play').onclick = start; $('again').onclick = start;
+$('own').onclick = () => { conf = []; $('name').value = ''; $('wish').value = ''; $('from').value = ''; shot = null; made = null; $('zoom').hidden = true; $('photo').value = ''; $('cropsay').textContent = 'Na ho to hasta chehra lagega.'; paintCrop(); document.title = 'Birthday Game'; show('make'); };
+
+field.addEventListener('pointerdown', e => { if (mode === 'game') { target = e.clientX; try { field.setPointerCapture(e.pointerId); } catch (x) {} } });
+field.addEventListener('pointermove', e => { if (mode === 'game' && (e.pointerType === 'mouse' || e.buttons)) target = e.clientX; });
+addEventListener('keydown', e => { if (mode === 'game') { if (e.key === 'ArrowLeft') keys = -1; if (e.key === 'ArrowRight') keys = 1; } });
+addEventListener('keyup', e => { if (e.key === 'ArrowLeft' && keys < 0 || e.key === 'ArrowRight' && keys > 0) keys = 0; });
+
+// ----- banane wala page -----
+let shot = null, cx = 0, cy = 0, made = null; // shot: chhoti ki hui photo
+const crop = $('crop'), k2 = crop.getContext('2d');
+const side = () => Math.min(shot.width, shot.height) / +$('zoom').value;
+function cut(c, n) { const s = side(); cx = clamp(cx, s / 2, shot.width - s / 2); cy = clamp(cy, s / 2, shot.height - s / 2); c.fillStyle = '#fff'; c.fillRect(0, 0, n, n); c.imageSmoothingQuality = 'high'; c.drawImage(shot, cx - s / 2, cy - s / 2, s, s, 0, 0, n, n); }
+function paintCrop() { if (shot) cut(k2, 264); else { k2.setTransform(1, 0, 0, 1, 132, 132); smile(k2, 132, .5); k2.setTransform(1, 0, 0, 1, 0, 0); } }
+$('pick').onclick = () => $('photo').click();
+$('photo').onchange = () => {
+  const f = $('photo').files[0]; if (!f) return;
+  const url = URL.createObjectURL(f), i = new Image(), bad = () => { URL.revokeObjectURL(url); $('cropsay').textContent = 'Ye photo nahi khuli. Koi JPG ya screenshot chuno.'; };
+  i.onerror = bad;
+  i.onload = () => {
+    try {
+      const k = Math.min(1, 1600 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k)); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+      shot = c; cx = c.width / 2; cy = c.height * .42; $('zoom').value = 1; $('zoom').hidden = false; $('cropsay').textContent = 'Chehra gole mein lao: khiskao, bada karo.'; paintCrop(); URL.revokeObjectURL(url);
+    } catch (e) { bad(); }
+  };
+  i.src = url;
+};
+$('zoom').oninput = paintCrop;
+let hold = null;
+crop.addEventListener('pointerdown', e => { if (shot) { hold = [e.clientX, e.clientY, cx, cy]; try { crop.setPointerCapture(e.pointerId); } catch (x) {} } });
+crop.addEventListener('pointermove', e => { if (hold) { const k = side() / crop.clientWidth; cx = hold[2] - (e.clientX - hold[0]) * k; cy = hold[3] - (e.clientY - hold[1]) * k; paintCrop(); } });
+for (const n of ['pointerup', 'pointercancel']) crop.addEventListener(n, () => { hold = null; });
+WISHES.forEach((w, n) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ['Bill wali', 'Dimaag wali', 'Charger wali'][n] || w; b.onclick = () => { $('wish').value = w; }; $('chips').appendChild(b); });
+$('wish').placeholder = WISHES[0];
+
+function photoData() { // hamesha chhoti: 480 px, 150 KB se kam
+  if (!shot) return '';
+  const c = document.createElement('canvas'); c.width = c.height = 480; cut(c.getContext('2d'), 480);
+  for (let q = .86; ; q -= .12) { const u = c.toDataURL('image/jpeg', q); if (u.length < 150000 || q < .3) return u; }
+}
+$('make').onsubmit = e => {
+  e.preventDefault();
+  if (!$('name').value.trim()) { $('makesay').textContent = 'Dost ka naam likho.'; $('name').focus(); return; }
+  $('makesay').textContent = '';
+  D = tidy({ name: $('name').value, from: $('from').value, wish: $('wish').value, photo: photoData() });
+  const slug = letters(D.name.replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '')).slice(0, 24).join('').replace(/-+$/, '') || 'Dost';
+  made = new File([fileFor(D)], 'Birthday-Game-' + slug + '.html', { type: 'text/html' });
+  $('readyhead').textContent = D.name + ' ka game taiyaar hai'; $('readyhead').style.fontSize = letters(D.name).length > 14 ? '28px' : '';
+  $('saved').textContent = made.name + ', ' + Math.round(made.size / 1024) + ' KB';
+  let can = false; try { can = !!(navigator.canShare && navigator.canShare({ files: [made] })); } catch (x) {}
+  $('share').hidden = !can; $('save').className = can ? 'line' : 'go';
+  $('iphone').textContent = location.protocol === 'https:' ? 'Game ke liye use ye page bhejo: Safari mein khole, "Mujhe game file mili hai" dabaye aur file chune.' : 'Game Android phone ya computer par chalega.';
+  show('ready');
+};
+$('save').onclick = () => { const a = document.createElement('a'), u = URL.createObjectURL(made); a.href = u; a.download = made.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); $('saved').textContent = made.name + ' Downloads mein dekho.'; };
+$('share').onclick = () => navigator.share({ files: [made] }).catch(e => { if (e.name !== 'AbortError') $('saved').textContent = 'Seedha bhejna nahi hua. File download karo, phir WhatsApp mein Document se bhejo.'; });
+$('name').oninput = () => { $('makesay').textContent = ''; };
+$('try').onclick = openGame; $('edit').onclick = () => show('make');
+$('got').onclick = () => $('gotfile').click();
+$('gotfile').onchange = async () => { const f = $('gotfile').files[0]; $('gotfile').value = ''; if (!f) return; try { if (f.size > 3e6) throw 0; D = readFile(await f.text()); openGame(); } catch (e) { $('makesay').textContent = 'Ye birthday game wali file nahi hai.'; $('makesay').scrollIntoView({ block: 'center' }); } };
+
+paintCrop();
+if (D) openGame(); else show('make');
+
+let last = 0;
+requestAnimationFrame(function loop(now) {
+  const t = now / 1000, dt = clamp(t - last, .001, .05); last = t;
+  if (mode === 'game') step(dt);
+  if (mode === 'game' || mode === 'intro' || mode === 'end' || mode === 'make' || mode === 'ready') paint(t);
+  paintBurst(dt); if (mode === 'end') paintCake(t, dt);
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
