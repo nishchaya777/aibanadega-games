@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Ye line browser ko rokti hai: page khud internet se kuchh laa ya bhej nahi sakta. Mic aur awaaz browser ka apna kaam hai. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#CDB8F0">
+<title>Hindi Saathi</title>
+<style>
+:root{--jamuni:#CDB8F0;--hara:#10312A;--kesar:#CF3F0E;--peela:#FFCF4A;--malai:#FFF8EC}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--jamuni);color:var(--hara);font:500 18px/1.4 "Avenir Next","Segoe UI","Nirmala UI",Roboto,"Noto Sans Devanagari",sans-serif;padding:22px 18px 40px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--kesar);outline-offset:3px}
+.ghar{max-width:1120px;margin:0 auto;display:grid;gap:20px}
+h2{font-size:20px;font-weight:800}
+
+/* radio */
+.radio{background:var(--hara);color:var(--malai);border-radius:30px;padding:20px 22px 22px;position:relative}
+.sir{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sir h1{font-size:25px;font-weight:800;letter-spacing:-.01em}
+.sir button{min-height:44px;padding:0 14px;border:2px solid var(--jamuni);border-radius:12px;font-size:16px;font-weight:700}
+.patti{position:relative;background:var(--peela);color:var(--hara);border-radius:10px;margin:14px 0 18px;height:64px;display:grid;grid-template-columns:repeat(9,1fr);align-items:end;padding-bottom:8px;font-size:14px;font-weight:800;text-align:center;
+  background-image:repeating-linear-gradient(90deg,transparent 0 9px,rgba(16,49,42,.6) 9px 11px);background-size:100% 14px;background-repeat:no-repeat;background-position:0 8px}
+.patti span{background:var(--peela)}
+.patti span{padding:1px 0;margin:0 3px;border-radius:6px}.patti .yahan{background:var(--hara);color:var(--peela)}
+#sui{position:absolute;top:0;height:30px;width:7px;margin-left:-3px;background:var(--kesar);left:5.55%;transition:left .45s cubic-bezier(.3,1.5,.5,1)}
+.bol{display:grid;grid-template-columns:172px 1fr;gap:22px;align-items:center}
+#mic{width:172px;height:172px;border-radius:50%;background:radial-gradient(circle,var(--hara) 4.4px,transparent 5px) 0 0/17px 17px,var(--jamuni);border:8px solid var(--malai);display:grid;place-items:center}
+#mic span{background:var(--malai);color:var(--hara);font-weight:800;font-size:21px;padding:7px 15px;border-radius:10px}
+#mic:disabled{opacity:.5;cursor:default}
+#mic.sun{border-color:var(--kesar);animation:dhadak 1s infinite alternate ease-in-out}
+#mic.sun span{background:var(--kesar);color:var(--malai)}
+@keyframes dhadak{to{box-shadow:0 0 0 12px rgba(207,63,14,.5)}}
+#likho{display:flex;gap:8px;margin-top:10px}
+#likho input{flex:1;min-width:0;height:54px;border:0;border-radius:12px;background:var(--malai);color:var(--hara);padding:0 15px;font-size:20px;font-weight:600}
+#likho input::placeholder{color:#4f6b64}
+#likho button{background:var(--peela);color:var(--hara);font-weight:800;border-radius:12px;padding:0 20px}
+#haal{font-size:22px;line-height:1.3;font-weight:700;min-height:60px;display:flex;align-items:center;overflow-wrap:anywhere}
+.sach{font-size:15px;margin-top:16px}
+
+/* jawab */
+.parcha{background:var(--malai);border-radius:20px;padding:20px 22px}
+.parcha small{display:block;font-size:16px;font-weight:700;color:#3d5a52}
+#suna{font-size:28px;line-height:1.25;font-weight:700;overflow-wrap:anywhere;margin-bottom:12px}
+#jawab{font-size:30px;line-height:1.25;font-weight:800;overflow-wrap:anywhere}
+.mana #jawab{color:var(--kesar)}
+#khulega{margin-top:14px;border:3px dashed var(--hara);border-radius:14px;padding:13px 15px}
+#khulega p{font-size:21px;font-weight:700;overflow-wrap:anywhere;white-space:pre-wrap}
+#pata{font-size:15px!important;font-weight:500!important;margin-top:3px}
+.kaam{display:flex;gap:10px;margin-top:13px;flex-wrap:wrap}
+.kaam a,.kaam button{min-height:56px;display:flex;align-items:center;border-radius:12px;font-weight:800;font-size:21px;padding:0 24px;text-decoration:none}
+.kaam a{background:var(--kesar);color:var(--malai)}
+.kaam button{border:3px solid var(--hara)}
+.misaal{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.misaal button{background:var(--malai);min-height:44px;border-radius:22px;padding:4px 17px;font-weight:600;font-size:17px;text-align:left}
+.purze{display:grid;gap:20px;align-content:start}
+.purze li{display:flex;gap:10px;align-items:center;border-bottom:2px solid rgba(16,49,42,.16);min-height:50px;font-size:20px;font-weight:600}
+.purze ul{list-style:none;padding:0}
+.purze li span{flex:1;overflow-wrap:anywhere}
+.purze li button{width:44px;height:44px;font-size:26px;line-height:1;flex:none}
+.ghadi{font-size:54px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.baja{background:var(--peela)}
+.ghadi+button{min-height:44px;border:2px solid var(--hara);border-radius:12px;padding:0 16px;font-weight:700}
+.khaali{font-size:17px}
+@media(min-width:1000px){.ghar{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.poora{grid-column:1/-1}}
+@media(max-width:560px){.bol{grid-template-columns:1fr}#mic{margin:auto}.patti{display:none}.radio{padding:16px 14px}#suna{font-size:23px}#jawab{font-size:25px}}
+@media(prefers-reduced-motion:reduce){#mic.sun{animation:none}#sui{transition:none}}
+</style>
+</head>
+<body>
+<noscript><p class="parcha">Ye page tabhi chalega jab browser mein JavaScript chalu ho. Ise Chrome mein kholo.</p></noscript>
+<main class="ghar">
+ <div style="display:grid;gap:20px;align-content:start;min-width:0">
+ <section class="radio" aria-label="Bolne ki jagah">
+  <div class="sir"><h1>Hindi Saathi</h1><button id="awaaz" aria-pressed="true">Awaaz chalu</button></div>
+  <div class="patti" aria-hidden="true"><i id="sui"></i><span>Khoj</span><span>Naksha</span><span>Gaana</span><span>Sandesh</span><span>Timer</span><span>List</span><span>Note</span><span>Hisaab</span><span>Samay</span></div>
+  <div class="bol">
+   <button id="mic"><span id="mic-likha">Bolo</span></button>
+   <div style="min-width:0">
+    <p id="haal" role="status"></p>
+    <form id="likho"><input id="dabba" maxlength="300" autocomplete="off" aria-label="Yahan likho" placeholder="Ya yahan likho"><button>Karo</button></form>
+   </div>
+  </div>
+  <p class="sach" id="sach"></p>
+ </section>
+ <section class="parcha" id="natija" aria-live="polite" hidden>
+  <small id="suna-t">Maine suna</small><p id="suna"></p>
+  <small id="jawab-t">Jawab</small><p id="jawab"></p>
+  <div id="khulega" hidden><small id="kh-t"></small><p id="kh-kya"></p><p id="pata"></p></div>
+  <div class="kaam" id="kaam" hidden><a id="kholo" target="_blank" rel="noopener noreferrer">Kholo</a><button id="rehne">Rehne do</button></div>
+ </section>
+ <section><h2>Aise bolo</h2><div class="misaal" id="misaal"></div></section>
+ </div>
+ <div class="purze">
+  <section class="parcha" id="p-timer" hidden><h2 id="t-naam">Timer</h2><p class="ghadi" id="ghadi"></p><button id="t-band">Timer roko</button></section>
+  <section class="parcha"><h2>Shopping list</h2><ul id="list"></ul><p class="khaali" id="list-0">Khaali hai. Bolo: "list mein doodh likho".</p></section>
+  <section class="parcha"><h2>Notes</h2><ul id="notes"></ul><p class="khaali" id="notes-0">Khaali hai. Bolo: "note likho, kal bill bharna hai".</p></section>
+ </div>
+</main>
+
+<script id="samajh">
+"use strict";
+/* ===== SAMAJH: likha hua vaakya andar, kaam ka naam bahar. Ye hissa kuchh kholta ya karta nahi. ===== */
+const Saathi=(function(){
+// ---- akshar: Hindi ho ya Roman, ek jaisa dhaancha ----
+const VY={क:"k",ख:"kh",ग:"g",घ:"gh",ङ:"n",च:"ch",छ:"ch",ज:"j",झ:"jh",ञ:"n",ट:"t",ठ:"th",ड:"d",ढ:"dh",ण:"n",त:"t",थ:"th",द:"d",ध:"dh",न:"n",प:"p",फ:"ph",ब:"b",भ:"bh",म:"m",य:"y",र:"r",ल:"l",व:"v",श:"sh",ष:"sh",स:"s",ह:"h",ळ:"l"};
+const SW={अ:"a",आ:"aa",इ:"i",ई:"i",उ:"u",ऊ:"u",ऋ:"ri",ए:"e",ऐ:"ai",ओ:"o",औ:"au",ऑ:"o",ऍ:"e"};
+const MA={"ा":"aa","ि":"i","ी":"i","ु":"u","ू":"u","ृ":"ri","े":"e","ै":"ai","ो":"o","ौ":"au","ॉ":"o","ॅ":"e"};
+function roman(s){
+  const a=[]; s=s.normalize("NFD").replace(/\u093c/g,"");
+  for(const c of s){const p=a[a.length-1];
+    if(VY[c])a.push({c:VY[c],v:"a",m:1});
+    else if(SW[c])a.push({c:"",v:SW[c]});
+    else if(MA[c]&&p){p.v=MA[c];p.m=0}
+    else if(c==="्"&&p){p.v="";p.m=0}
+    else if((c==="ं"||c==="ँ")&&p)p.n="n";
+    else if(/[a-z0-9]/.test(c))a.push({c,v:""});
+  }
+  const n=a.length-1;
+  if(n>0&&a[n].m&&!a[n].n)a[n].v="";
+  for(let i=n-1;i>0;i--)if(a[i].m&&!a[i].n&&a[i-1].v&&a[i+1].v&&!a[i-1].gaya)if(!a[i+1].gaya){a[i].v="";a[i].gaya=1}
+  return a.map(x=>x.c+x.v+(x.n||"")).join("");
+}
+const yaad=new Map();
+function dh(w){
+  let r=yaad.get(w); if(r!==undefined)return r;
+  r=w.toLowerCase(); if(/[\u0900-\u097f]/.test(r))r=roman(r);
+  r=r.replace(/[^a-z0-9]/g,"").replace(/ph/g,"f").replace(/aa/g,"a").replace(/ee|ii/g,"i").replace(/oo/g,"u").replace(/w/g,"v").replace(/z/g,"j").replace(/q|ck/g,"k").replace(/x/g,"ks")
+   .replace(/([bcdgjkpst])h/g,"$1").replace(/ai|ei/g,"e").replace(/ay$/,"e").replace(/au/g,"o").replace(/ou/g,"u").replace(/y$/,"i").replace(/([a-z])\1+/g,"$1");
+  yaad.set(w,r); return r;
+}
+const G=s=>new Set(s.split(/\s+/).filter(Boolean).map(dh));
+function paas(a,b){                                         // ek akshar ki galti tak
+  if(Math.abs(a.length-b.length)>1)return false;
+  let i=0; while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+  const x=a.slice(i),y=b.slice(i);
+  return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||(x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2));
+}
+const hai=(k,set,dheela)=>{if(set.has(k))return true; if(!dheela||k.length<5)return false; for(const s of set)if(s.length>4&&s[0]===k[0]&&paas(k,s))return true; return false};
+
+// ---- shabd ----
+const KHOL=G("kholo khol kholna kholiye kholdo open khulwao खोलो खोल खोलना खोलिए ओपन");
+const KAR=G("karo kar karna kariye kijiye kardo krdo kro kr करो कर करना कीजिए करिए");
+const DE=G("do de dena dijiye dedo दो दे देना दीजिए lo le lena lijiye लो ले लेना लीजिए");
+const LIKH=G("likho likh likhna likhiye likhlo likhdo लिखो लिख लिखना लिखिए");
+const DAAL=G("daalo daal dal dalo daaldo jodo jod add rakho rakh rakhna rakhlo lagao laga lagana lagado set start shuru banao bana banado save chahiye chaiye डालो डाल जोड़ो जोड़ एड ऐड रखो रख रखना लगाओ लगा लगाना बनाओ बना सेट स्टार्ट शुरू सेव चाहिए");
+const DIKHA=G("dikhao dikha dikhana dikhado padho padh padhkar sunao suna sunado batao bata batana batado bolo दिखाओ दिखा पढ़ो पढ़ सुनाओ सुना बताओ बता बोलो");
+const BHEJ=G("bhejo bhej bhejna bhejdo bhejiye send भेजो भेज भेजना भेजिए सेंड");
+const KAHO=G("bolo kaho bol keh batao bata bol बोलो कहो बोल कह बताओ बता");
+const ME=G("mein me mai may main par pe per on in ko ka ke ki se में मे पर पे को का के की से");
+const BHAR=G("zara jara please plz pls yaar bhai mujhe mujhko mere meri mera ek ye yeh naya nayi nai abhi jaldi aur haan hello hi saathi जरा प्लीज यार भाई मुझे मेरे मेरी मेरा एक ये यह नया नयी अभी जल्दी और हाँ हैलो साथी");
+const NOTE=G("note notes noot नोट नोट्स"), LIST=G("list lists lisht shopping soochi suchi सूची लिस्ट शॉपिंग"), TIMER=G("timer taimer timar टाइमर");
+const WA=G("whatsapp watsapp whatsap watsap whatapp vatsap wattsapp व्हाट्सएप व्हाट्सऐप व्हाट्सएप्प वॉट्सऐप वाट्सएप वॉट्सएप"), MSG=G("message messages msg sandesh मैसेज मेसेज संदेश");
+const YT=G("youtube yutube utube यूट्यूब यूटयूब"), GAANA=G("gaana gana gaane gane song songs bhajan video videos film movie गाना गाने सॉन्ग भजन वीडियो विडियो"), BAJA=G("bajao baja chalao chala lagao laga sunao suna sunna dekhna play dikhao dikha bajana chalana बजाओ बजा चलाओ चला लगाओ लगा सुनाओ सुना सुनना देखना प्ले दिखाओ दिखा");
+const MAP=G("map maps mep naksha naqsha nakshe मैप मैप्स नक्शा नक्शे"), RASTA=G("rasta raasta raste direction directions route रास्ता रास्ते रूट");
+const NAZDEEK=G("nazdeek nazdeeki najdiki nearest nearby aaspaas aspas नजदीक नजदीकी आसपास"), JAUN=G("jaun jaau jaaun jaye jaayein jana jaana jaate jate pahunchu जाऊं जाऊँ जाए जाएं जाना जाते पहुंचूं");
+const KHOJ=G("dhoondho dhundo dhoondo dhundho dhoond dhundh dhoondhna search serch sarch khojo khoj google gugal googal ढूंढो ढूँढो ढूंढ ढूँढ ढूंढना सर्च खोजो खोज गूगल");
+const POOCH=G("kya kaun kon kab kahan kaha kitna kitne kitni kyun kyu kyon kaise kaisa kaisi kaunsa konsa who what when where why how meaning matlab mausam weather khabar news क्या कौन कब कहां कहाँ कितना कितने कितनी क्यों कैसे कैसा कैसी मतलब मौसम खबर");
+const KAISE=G("kaise kese how tarika tareeka कैसे तरीका");
+const HATA=G("hata hatao hatado nikalo हटा हटाओ"), ROKO=G("roko rok band cancel stop hata hatao khatam बंद रोको रोक कैंसिल हटा हटाओ");
+const COMP=G("computer laptop pc system file files folder photo phone कंप्यूटर कम्प्यूटर लैपटॉप सिस्टम फाइल फाइलें फाइल्स फोल्डर फोटो फोन");
+
+// ---- number ----
+const GIN={}; `0 zero shunya sifar जीरो शून्य|1 ek एक|2 do दो|3 teen tin तीन|4 char chaar चार|5 paanch panch paach पांच पाँच|6 chhah chhe che chah cheh छह छः छे छ|7 saat sat सात|8 aath aat आठ|9 nau नौ|10 das dus दस|11 gyarah gyara ग्यारह|12 barah baarah bara बारह|13 terah tera तेरह|14 chaudah chauda चौदह|15 pandrah pandra पंद्रह पन्द्रह|16 solah sola सोलह|17 satrah satra सत्रह|18 atharah athara अठारह|19 unnis उन्नीस|20 bees bis बीस|21 ikkees ikkis इक्कीस|22 baais bais बाईस|23 teis teyis तेईस|24 chaubees chaubis चौबीस|25 pachees pachis पच्चीस|26 chhabbees chabbis छब्बीस|27 sattaees sattais सत्ताईस|28 atthaees atthais अट्ठाईस अठ्ठाईस|29 untees untis उनतीस|30 tees tis तीस|31 ikattees ikattis इकतीस|32 battees battis बत्तीस|33 taintees taintis तैंतीस|34 chauntees chauntis चौंतीस|35 paintees paintis पैंतीस|36 chhattees chattis छत्तीस|37 saintees saintis सैंतीस|38 adtees adtis अड़तीस|39 untalees untalis उनतालीस|40 chalees chalis चालीस|41 iktalees iktalis इकतालीस|42 bayalees bayalis बयालीस|43 taintalees taintalis तैंतालीस|44 chauvalees chawalis चौवालीस|45 paintalees paintalis पैंतालीस|46 chhiyalees chiyalis छियालीस|47 saintalees saintalis सैंतालीस|48 adtalees adtalis अड़तालीस|49 unchaas unchas उनचास|50 pachaas pachas पचास|51 ikyavan इक्यावन|52 bavan baavan बावन|53 tirpan तिरपन|54 chauvan चौवन|55 pachpan पचपन|56 chhappan chappan छप्पन|57 sattavan सत्तावन|58 atthavan अट्ठावन|59 unsath उनसठ|60 saath sath साठ|61 iksath इकसठ|62 basath बासठ|63 tirsath तिरसठ|64 chaunsath चौंसठ|65 painsath पैंसठ|66 chhiyasath छियासठ|67 sadsath सड़सठ|68 adsath अड़सठ|69 unhattar उनहत्तर|70 sattar सत्तर|71 ikhattar इकहत्तर|72 bahattar बहत्तर|73 tihattar तिहत्तर|74 chauhattar चौहत्तर|75 pachhattar pachattar पचहत्तर|76 chhihattar छिहत्तर|77 satattar सतहत्तर|78 athattar अठहत्तर|79 unnasi उन्यासी|80 assi अस्सी|81 ikyasi इक्यासी|82 bayasi बयासी|83 tirasi तिरासी|84 chaurasi चौरासी|85 pachasi पचासी|86 chhiyasi छियासी|87 satasi सत्तासी|88 athasi अट्ठासी|89 navasi नवासी|90 nabbe नब्बे|91 ikyanve इक्यानवे|92 banve बानवे|93 tiranve तिरानवे|94 chauranve चौरानवे|95 pachanve पचानवे|96 chhiyanve छियानवे|97 sattanve सत्तानवे|98 atthanve अट्ठानवे|99 ninyanve निन्यानवे`
+ .split("|").forEach(l=>{const a=l.trim().split(" ");a.slice(1).forEach(w=>GIN[w.normalize("NFC")]=+a[0])});
+const GUNAK={sau:100,so:100,hundred:100,"सौ":100,hazaar:1e3,hazar:1e3,hajar:1e3,hajaar:1e3,thousand:1e3,"हजार":1e3,"हज़ार":1e3,lakh:1e5,laakh:1e5,"लाख":1e5,crore:1e7,karod:1e7,"करोड़":1e7};
+const ADHOORA={sava:1.25,sawa:1.25,"सवा":1.25,dedh:1.5,derh:1.5,"डेढ़":1.5,dhai:2.5,dhaai:2.5,adhai:2.5,"ढाई":2.5,"अढ़ाई":2.5};
+const nfc=o=>{for(const k of Object.keys(o))o[k.normalize("NFC")]=o[k]}; nfc(GUNAK); nfc(ADHOORA);
+const SADHE=G("sadhe saadhe साढ़े"), PAUNE=G("paune pone पौने"), DASHAM=G("point dashamlav पॉइंट दशमलव");
+// i par number shuru hota hai? to [kitna, agli jagah]
+function ank(t,i){
+  const w=t[i]&&t[i].w; if(w===undefined)return null;
+  let jod=0,abhi=null,j=i,bhag=0;
+  for(;j<t.length;j++){
+    const x=t[j].w; let v=null;
+    if(/^\d[\d,]*(\.\d+)?$/.test(x)){if(abhi!==null)break;v=+x.replace(/,/g,"")}
+    else if(x in GUNAK){if(abhi===null&&!(j===i)) {if(j>i&&jod===0)break;if(jod===0)break}
+      const g=GUNAK[x]; if(abhi===null&&j>i)break; const a=abhi===null?1:abhi;
+      if(g===100)abhi=a*100; else{jod+=a*g;abhi=null}
+      bhag=g; continue}
+    else if(x in ADHOORA){if(abhi!==null||jod)break;v=ADHOORA[x]}
+    else if(SADHE.has(t[j].k)||PAUNE.has(t[j].k)){
+      if(abhi!==null)break; const n=t[j+1]&&(/^\d+$/.test(t[j+1].w)?+t[j+1].w:GIN[t[j+1].w]); if(n==null)break;
+      v=n+(SADHE.has(t[j].k)?.5:-.25); j++}
+    else if(x in GIN){v=GIN[x]; if(abhi!==null){if(abhi%100===0&&abhi>=100&&v<100){abhi+=v;continue}break}}
+    else break;
+    abhi=v;
+    if(t[j+1]&&DASHAM.has(t[j+1].k)){let d="",m=j+2;while(t[m]&&(/^\d+$/.test(t[m].w)||GIN[t[m].w]<10)){d+=/^\d+$/.test(t[m].w)?t[m].w:GIN[t[m].w];m++}if(d){abhi=+(abhi+"."+d);j=m-1}}
+  }
+  return j===i?null:[jod+(abhi||0),j];
+}
+
+// ---- mana: ye kaam kabhi nahi ----
+// "|" se alag shabd, "~" beech mein char tak koi bhi shabd. Har shabd usi dhaanche mein badalta hai.
+const mil=(...v)=>new RegExp("(?:^| )(?:"+v.map(x=>x.trim().split(/\s+/).map(y=>y==="~"?"~":y==="#"?"[0-9]+":"(?:"+y.split("|").map(dh).join("|")+")").join(" ").replace(/ ~ /g,"(?: [a-z0-9]+){0,4} ")).join("|")+")(?= |$)");
+const KR="karo|kar|kardo|krdo|kro|kr|karna|karke|kariye|kijiye|do|dena|करो|कर|करना|कीजिए|दो", BJ="bhejo|bhej|bhejna|bhejdo|bhejiye|send|transfer|भेजो|भेज|भेजना|भेजिए|सेंड|ट्रांसफर";
+const PAISA="paise|paisa|paisey|rupaye|rupaya|rupees|rupee|rs|payment|money|rakam|udhaar|पैसे|पैसा|रुपये|रुपए|रुपया|पेमेंट|रकम", CO="computer|laptop|pc|system|mobile|phone|wifi|कंप्यूटर|कम्प्यूटर|लैपटॉप|सिस्टम|मोबाइल|फोन|वाईफाई";
+const FI="file|files|folder|folders|document|documents|pdf|फाइल|फाइलें|फाइल्स|फोल्डर|डॉक्यूमेंट|पीडीएफ", EM="email|emails|gmail|mail|ईमेल|जीमेल|मेल";
+const MANA=[
+ ["password",mil("password|passwords|otp|cvv|पासवर्ड|ओटीपी|सीवीवी")],
+ ["mitana",mil("delete|delet|dilit|dlete|dilet|deleted|remove|erase|uninstall|format|mita|mitao|mitado|mitana|mitaa|hata|hatao|hatado|hatana|hatani|hatane|mitani|mitane|udao|udado|डिलीट|डिलिट|रिमूव|अनइंस्टॉल|फॉर्मेट|मिटा|मिटाओ|मिटाना|हटा|हटाओ|हटाना|उड़ाओ","uda|उड़ा do|de|दो","saaf|khaali|clear|साफ|खाली "+KR)],
+ ["paisa",mil("transfer|recharge|upi|ट्रांसफर|रिचार्ज|यूपीआई",PAISA+" ~ "+BJ,PAISA+" ~ dedo|daalo|daal|chukao|bharo|jama|चुकाओ|भरो|जमा|डालो|डाल",PAISA+" "+KR+"|de|दे",BJ+" ~ "+PAISA,"# "+BJ,"khate|account|khata|खाते|अकाउंट ~ nikalo|nikal|निकालो|निकाल","bill|emi|बिल ~ bharo|bhar|chukao|pay|भरो|भर|चुकाओ")],
+ ["kharid",mil("kharido|kharid|kharidna|kharidlo|order|checkout|buy|booking|mangvao|mangwa|mangao|खरीदो|खरीद|खरीदना|ऑर्डर|बुकिंग|मंगवाओ|मंगाओ","manga|मंगा do|दो","book|बुक "+KR,"ticket|टिकट "+KR)],
+ ["computer",mil("shutdown|restart|reboot|hack|install|setting|settings|शटडाउन|रीस्टार्ट|हैक|इंस्टॉल|सेटिंग|सेटिंग्स",CO+" ~ band|off|on|chalu|lock|बंद|ऑफ|चालू|लॉक","band|बंद "+KR+" ~ "+CO,"shut down")],
+ ["call",mil("call|phone|कॉल|फोन "+KR+"|lagao|laga|milao|mila|लगाओ|लगा|मिलाओ|मिला")],
+ ["email",mil(EM+" ~ "+BJ+"|"+KR+"|likho|likh|लिखो|लिख",BJ+" ~ "+EM,"sms ~ "+BJ,"post|upload|पोस्ट|अपलोड "+KR)],
+ ["file",mil(FI+" ~ kholo|khol|open|copy|move|rename|banao|bana|dikhao|dikha|badlo|chalao|खोलो|खोल|ओपन|कॉपी|बनाओ|बना|दिखाओ|दिखा|बदलो|"+BJ,"open|kholo ~ "+FI)],
+];
+const rok=k=>{for(const [n,r] of MANA)if(r.test(k))return n; return ""};
+
+// ---- kaam ke tukde ----
+const sab=(t,s,d)=>t.some(x=>hai(x.k,s,d)), jagah=(t,s,d)=>t.findIndex(x=>hai(x.k,s,d));
+const jodh=t=>t.map(x=>x.r).join(" ").replace(/ ,/g,",").replace(/^[\s,:;-]+|[\s,:;-]+$/g,"").trim();
+const kat=(t,aage,peeche)=>{let a=0,b=t.length; while(a<b&&(t[a].w===","||aage.some(s=>s.has(t[a].k))))a++; while(b>a&&(t[b-1].w===","||peeche.some(s=>s.has(t[b-1].k))))b--; return t.slice(a,b)};
+const todh=s=>s.replace(/[\u200b-\u200f\u202a-\u202e\ufeff]/g,"").normalize("NFC").replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966).replace(/\s+([।!?.]+)/g,"$1").replace(/[,:;](?!\d)|,(?=\d{1,2}(?!\d))/g," $& ").trim().slice(0,300).split(/\s+/).filter(Boolean).map(r=>{const w=r.toLowerCase().replace(/[।!?"“”'’‘()]/g,"").replace(/\.+$/,"");return {r,w:!w||/^[:;]$/.test(w)?",":w,k:dh(w)}});
+const KI=G("ki कि that"), AUR=G("aur or and और तथा tatha"), TAB=G("yaad yad याद"), RAKH=G("rakhna rakho rakh rakhiye dilana dila dilao रखना रखो रख दिलाना दिला दिलाओ");
+const BHARKAR=[KAR,DE,LIKH,DAAL];
+
+function note(t){
+  let i=jagah(t,NOTE), y=false;
+  if(i<0){const a=jagah(t,TAB); if(a>=0&&t[a+1]&&RAKH.has(t[a+1].k)){i=a;y=t[a+1].k[0]==="d"}else if(t.length>2&&LIKH.has(t[0].k)&&t[1]&&DE.has(t[1].k))i=0; else return null}
+  let j=i+1,kaam=i===0&&LIKH.has(t[0].k)||TAB.has(t[i].k);
+  while(j<t.length&&(t[j].w===","||[ME,KAR,DE,LIKH,DAAL,RAKH,KI,TAB].some(s=>s.has(t[j].k)))){if([KAR,LIKH,DAAL].some(s=>s.has(t[j].k)))kaam=true;j++}
+  const baad=t.slice(j), pehle=t.slice(0,i);
+  if(kaam||/[:,]/.test(t[i+1]&&t[i+1].w)){
+    if(baad.length)return {k:"note-add",kya:jodh(baad),baaki:pehle,y};
+    const p=kat(pehle,[G("zara please ye yeh ek aur bhai haan जरा ये यह एक और भाई हाँ")],[G("ko ye yeh ek ye mein par को ये यह एक")]); if(p.length)return {k:"note-add",kya:jodh(p),baaki:[],y};
+    return {k:"note-add",kya:"",baaki:[]};
+  }
+  const p=kat(pehle,[BHAR],[]);
+  if(baad.every(x=>DIKHA.has(x.k)||DE.has(x.k)||ME.has(x.k)||KHOL.has(x.k)||POOCH.has(x.k)||x.k===dh("hai")||x.k===dh("hain"))&&!p.length)return {k:"note-padho",baaki:[]};
+  return null;
+}
+function list(t){
+  const i=jagah(t,LIST); if(i<0)return null;
+  const S=new Set([...LIST]); const AND=[S,G("mein me main may par pe ke ka ki में मे पर के का की")];
+  const bin=t.filter(x=>!hai(x.k,LIST));
+  const likhna=bin.some(x=>[LIKH,DAAL].some(s=>s.has(x.k)))||sab(bin,KAR)&&sab(bin,G("add shamil एड ऐड शामिल"));
+  const dekh=bin.some(x=>DIKHA.has(x.k)||KHOL.has(x.k)||POOCH.has(x.k));
+  let b=kat(bin,[BHAR,AND[1],KAR,LIKH,DAAL,G("ko को bhi भी")],[AND[1],BHAR,KAR,LIKH,DAAL,DIKHA,KHOL,POOCH,G("hai hain ko bhi है हैं को भी"),DE]);
+  // beech mein "mein" bacha ho: "doodh aur anda list mein likho"
+  const cheez=[]; let c=[];
+  for(const x of b){if(x.w===","||AUR.has(x.k)){cheez.push(c);c=[]}else c.push(x)} cheez.push(c);
+  const l=cheez.map(x=>jodh(kat(x,[G("mein me par में पर")],[KAR,LIKH,DAAL,G("mein me में bhi भी ko को")]))).filter(Boolean);
+  if(likhna||(!dekh&&l.length&&(t[i+1]&&(t[i+1].w===","||ME.has(t[i+1].k)))))return {k:"list-add",cheez:l,baaki:[]};
+  if(dekh||!l.length)return {k:"list-padho",baaki:[]};
+  return null;
+}
+function sandesh(t){
+  const w=jagah(t,WA,true), m=t.findIndex((x,i)=>MSG.has(x.k)&&t.some(y=>BHEJ.has(y.k)||LIKH.has(y.k)||KAR.has(y.k)));
+  const i=w>=0?w:m; if(i<0)return null;
+  const KR=[KAR,DE,LIKH,BHEJ,KAHO,MSG,WA,G("bana banao बनाओ बना")];
+  let a=-1;
+  for(let j=1;j<t.length-1;j++)if(KI.has(t[j].k)&&t[j].w!=="की"&&(KR.some(s=>s.has(t[j-1].k))||t[j-1].w===",")){a=j+1;break}
+  if(a<0)for(let j=0;j<t.length;j++)if([LIKH,BHEJ,KAHO,KAR].some(s=>s.has(t[j].k))){let q=j+1;while(t[q]&&(t[q].w===","||DE.has(t[q].k)))q++;if(t[q]&&!(WA.has(t[q].k)||/^(ko|par|pe|per|mein|me|को|पर|पे|में)$/.test(t[q].w))){a=q;break}}
+  if(a<0){const q=t.findIndex((x,j)=>j>=i&&(x.w===","));if(q>0&&t[q+1])a=q+1}
+  let pay=a<0?[]:t.slice(a), baaki=a<0?t:t.slice(0,a), naam="";
+  if(pay.length>1&&/^(ko|को)$/.test(pay[1].w)&&!baaki.some(x=>/^(ko|को)$/.test(x.w))){baaki=baaki.concat(pay.slice(0,2));pay=pay.slice(2);if(pay[0]&&KI.has(pay[0].k))pay=pay.slice(1)}
+  let no=baaki.map(x=>x.w).join(" ").replace(/(\d)[\s-]+(?=\d)/g,"$1").match(/(?:^|\D)(?:\+?91|0)?([6-9]\d{9})(?!\d)/);
+  const ko=baaki.findIndex(x=>/^(ko|को)$/.test(x.w));
+  if(ko>0){const n=baaki.slice(Math.max(0,ko-2),ko).filter(x=>!hai(x.k,WA,true)&&![MSG,KAR,DE,LIKH,BHEJ,BHAR,ME,KHOL].some(s=>s.has(x.k))&&!/\d/.test(x.w)&&x.w!==",");naam=jodh(n)}
+  return {k:"sandesh",kya:jodh(pay),naam,no:no?"91"+no[1]:"",baaki};
+}
+
+const IK={s:G("second seconds sec sekand सेकंड सेकेंड सैकंड"),m:G("minute minutes min mint minat minut मिनट मिनिट"),h:G("ghanta ghante ghanton hour hours घंटा घंटे घण्टा घण्टे")};
+function der(t){                                            // kitne second
+  let kul=0,mila=false,had=[];
+  for(let i=0;i<t.length;i++){
+    let n=null,j=i; const x=t[i].k;
+    if(G_AADHA.has(x)){n=.5;j=i+1}else if(G_PAUNA.has(x)){n=.75;j=i+1}else{const a=ank(t,i);if(a){n=a[0];j=a[1]}}
+    const u=n!==null&&t[j]&&(IK.s.has(t[j].k)?1:IK.m.has(t[j].k)?60:IK.h.has(t[j].k)?3600:0);
+    if(!u&&n===null){const v=IK.h.has(x)?3600:IK.m.has(x)?60:0;if(v&&i>0&&(t[i-1].k==="ek"))continue}
+    if(!u){if(n!==null&&!had.length)had.push(n);continue}
+    kul+=n*u;mila=true;i=j;
+  }
+  return mila?Math.round(kul):null;
+}
+const G_AADHA=G("aadha adha aadhe half आधा आधे"), G_PAUNA=G("pauna paun पौन पौना");
+
+// ---- hisaab: apna chhota ganit, eval nahi ----
+const OP={}; const op=(s,o)=>G(s).forEach(k=>OP[k]=o);
+op("plus jod jodo jode jama add dhan प्लस जोड़ जोड़ो जमा धन","+"); op("minus ghata ghatao ghatado ghate ghatana nikalo nikal rin माइनस घटा घटाओ निकालो","-");
+op("guna gunaa into multiply times गुना गुणा इनटू","*"); op("bhaag bhag divide divided batta bata bate भाग डिवाइड बटा बटे","/"); op("percent persent pratishat fisadi parsent परसेंट प्रतिशत फीसदी","%");
+const HCHUP=G("kitna kitne kitni hota hote hoti hai hain ho hoga honge batao bata kya rupaye rupaya rs rupees rupee ka ke ki ko se mein me main par pe aur of and karo kar karke barabar total kul jawab hisaab lagao ye yeh zara please mujhe do de dijiye कितना कितने कितनी होता होते है हैं होगा बताओ बता क्या रुपये रुपए रुपया का के की को से में पर और करो कर करके बराबर टोटल कुल हिसाब लगाओ दो दे दीजिए by");
+const AADHA={}; [["aadha adha half आधा",.5],["dugna duguna double दुगना दोगुना डबल",2],["tihai तिहाई",1/3],["chauthai चौथाई",.25]].forEach(([s,v])=>G(s).forEach(k=>AADHA[k]=v));
+function hisaab(t0){
+  const t=[];
+  for(const x of t0){const p=x.r.replace(/₹/g,"").replace(/=/g," ").replace(/(\d)\s*[x×*]\s*(?=\d)/gi,"$1 * ").replace(/(\d)\s*([+/÷-])\s*(?=\d)/g,"$1 $2 ").replace(/(\d)%/g,"$1 %").split(/\s+/).filter(Boolean);
+    for(const r of p)t.push({r,w:r.toLowerCase(),k:dh(r)})}
+  const S={"+":"+","-":"-","–":"-","−":"-","*":"*","×":"*",x:"*","/":"/","÷":"/","%":"%"};
+  const a=[]; let oper=0;
+  for(let i=0;i<t.length;){
+    const x=t[i], dedo=(x.w==="do"||x.w==="दो");
+    if(dedo&&i===t.length-1&&a.filter(y=>typeof y==="number").length>1){i++;continue}
+    const n=ank(t,i);
+    if(n){if(!(dedo&&a.some(y=>y==="ko!")&&0)){a.push(n[0]);i=n[1];continue}}
+    const o=S[x.w]||OP[x.k];
+    if(o){a.push({o});oper++;i++;continue}
+    if(x.k in AADHA){a.push({g:AADHA[x.k]});oper++;i++;continue}
+    if(x.w===","){i++;continue}
+    if(!HCHUP.has(x.k))return null;
+    a.push(x.k===dh("se")?"se":x.k===dh("ko")?"ko":/^(mein|me|main|में)$/.test(x.w)?"me":""); i++;
+  }
+  if(!oper)return null;
+  const num=a.filter(y=>typeof y==="number"), ops=a.filter(y=>y.o).map(y=>y.o), g=a.find(y=>y.g);
+  const ghar=(v,likha)=>Number.isFinite(v)&&Math.abs(v)<1e15?{k:"hisaab",v:+v.toPrecision(12),likha}:{k:"hisaab",bada:true};
+  const N=n=>n.toLocaleString("en-IN",{maximumFractionDigits:6});
+  if(g&&num.length===1&&!ops.length)return ghar(num[0]*g.g,N(num[0])+" × "+N(+g.g.toFixed(4)));
+  if(g||!num.length)return null;
+  if(ops.includes("%")){
+    if(num.length!==2||ops.length!==1)return num.length<2?null:{k:"hisaab",ulajh:true};
+    const i=a.findIndex(y=>y.o==="%"); let b=0;for(let j=i-1;j>=0;j--)if(typeof a[j]==="number"){b=a[j];break}
+    const p=b, q=num[0]===b&&a.findIndex(y=>y===b)<i&&a.slice(i).some(y=>typeof y==="number")?num[1]:num[0];
+    return ghar(q*p/100,N(q)+" ka "+N(p)+"%");
+  }
+  if(num.length<2)return null;
+  const C={"+":"+","-":"−","*":"×","/":"÷"};
+  // number op number op number
+  const beech=a.filter(y=>typeof y==="number"||y.o); let theek=beech.length%2===1;
+  beech.forEach((y,i)=>{if((i%2===0)!==(typeof y==="number"))theek=false});
+  let list=num,o=ops;
+  if(!theek){
+    if(ops.length!==1)return {k:"hisaab",ulajh:true};
+    if(ops[0]==="-"||ops[0]==="/"){
+      if(num.length!==2)return {k:"hisaab",ulajh:true};
+      if(ops[0]==="-"){                                      // "20 ko 100 se ghatao" aur "20 ko 100 mein se ghatao": ulta
+        const i1=a.indexOf(num[0]), i2=a.lastIndexOf(num[1]);
+        if(a.slice(i1,i2).includes("ko")&&a.slice(i2).includes("se"))list=[num[1],num[0]];
+      }
+    }
+    o=num.slice(1).map(()=>ops[0]);
+  }
+  const likha=list.map((n,i)=>(i?" "+C[o[i-1]]+" ":"")+N(n)).join("");
+  const v=[list[0]],jama=[];
+  for(let i=0;i<o.length;i++){const n=list[i+1];
+    if(o[i]==="*")v.push(v.pop()*n);else if(o[i]==="/"){if(n===0)return {k:"hisaab",zero:true};v.push(v.pop()/n)}else{jama.push(o[i]);v.push(n)}}
+  return ghar(v.reduce((s,n,i)=>i?(jama[i-1]==="+"?s+n:s-n):n),likha);
+}
+
+const SAMAY=G("time samay samaya waqt vakt baje baja टाइम समय वक्त बजे बजा"), TAARIKH=G("tareekh tarikh taarikh date तारीख डेट"), DIN=G("din day vaar दिन डे वार"), AAJ=G("aaj today आज"), KAL=G("kal कल"), PARSO=G("parso parson परसों");
+const SCHUP=G("kya kitne kitna kaun kaunsa konsa kon sa si hai hain hua hue ho gaya gaye raha rahe tha thi the hoga batao bata bolo zara please mujhe abhi is us ka ke ki ko ye yeh aaj kal parso do de bhai yaar mein sahi aur क्या कितने कितना कौन कौनसा सा सी है हैं हुआ हुए हो गया गए रहा रहे था थी होगा बताओ बता बोलो अभी इस का के की को ये यह आज कल परसों दो दे जरा और");
+
+function samjho(vaakya,ab){
+  const t=todh(String(vaakya||"")); ab=ab||new Date();
+  if(!t.some(x=>x.w!==","))return {k:"khaali"};
+  const ks=t.filter(x=>x.w!==",").map(x=>x.k).join(" ");
+  const pehla=sab(t,WA,true)||!sab(t,NOTE)&&!sab(t,LIST)&&t.some(x=>MSG.has(x.k));
+  const listBaat=sab(t,LIST);
+  // note aur sandesh ka likha hua sirf likha jaata hai, chalta nahi. Jaanch uske bahar ke shabdon ki.
+  for(const f of pehla?[sandesh,note]:[note,sandesh]){
+    if(f===note&&listBaat&&!sab(t,NOTE))continue;
+    const r=f(t); if(!r)continue;
+    const m=rok(r.baaki.map(x=>x.k).join(" ")); if(m)return {k:"mana",kyun:m};
+    if(f===sandesh&&!r.kya&&sab(t,KAISE))break;
+    delete r.baaki; return r;
+  }
+  if(sab(t,TIMER)&&sab(t,ROKO)&&!sab(t,COMP)&&der(t)===null)return {k:"timer-band"};
+  const kaise=sab(t,KAISE)&&!/(kese) bi( |$)/.test(ks);
+  const h=hisaab(t);
+  if(!kaise&&!h){const m=rok(ks); if(m)return {k:"mana",kyun:m,list:listBaat&&m==="mitana"}}
+  if(listBaat){const r=list(t);if(r){delete r.baaki;return r}}
+  // timer
+  const ghadiWali=sab(t,G("alarm alaram अलार्म jagana jaga jagao uthana utha जगाना जगा उठाना"));
+  const d=der(t);
+  if(sab(t,TIMER,true)||(d!==null&&sab(t,G("baad बाद"))&&sab(t,G("batana bata batao bolna bolo yaad alarm jagana बताना बता बताओ बोलना याद अलार्म")))||ghadiWali&&d!==null){
+    if(d===null)return {k:"timer",s:null}; if(d<1||d>86400)return {k:"timer",had:true}; return {k:"timer",s:d};
+  }
+  if(ghadiWali)return {k:"alarm"};
+  if(h)return h;
+  // samay, tareekh
+  const bahar=s=>t.filter(x=>x.w!==","&&!SCHUP.has(x.k)&&!s.has(x.k));
+  if(sab(t,SAMAY)&&!sab(t,YT,true)){const b=bahar(SAMAY);if(!b.length)return {k:"samay"};if(sab(t,G("baje kitne baja बजे कितने बजा")))return {k:"khoj",kya:jodh(t),apna:"samay"}}
+  if((sab(t,TAARIKH)||sab(t,DIN))&&!bahar(new Set([...TAARIKH,...DIN])).length)
+    return {k:"tareekh",fark:sab(t,PARSO)?(sab(t,G("tha thi था"))?-2:2):sab(t,KAL)?(sab(t,G("tha thi था"))?-1:1):0};
+  const gaal=x=>hai(x.k,KHOJ,true);
+  const g=t.some(gaal);
+  // YouTube
+  const yt=sab(t,YT,true);
+  if(yt||(!g&&sab(t,GAANA)&&sab(t,BAJA))){
+    const b=kat(t.filter(x=>!hai(x.k,YT,true)),[BHAR,ME,KHOL,KHOJ,BAJA,KAR,DE,AUR],[ME,KHOL,KHOJ,BAJA,KAR,DE,AUR,G("hai है")]);
+    const naam=jodh(b); return {k:"gaana",kya:naam};
+  }
+  // naksha
+  const map=sab(t,MAP), rasta=sab(t,RASTA), jaun=sab(t,JAUN)&&(kaise||sab(t,G("mujhe humein मुझे हमें")));
+  const paasMe=sab(t,NAZDEEK)||/(^| )pas (me|men|ke|ka|ki|vala|vale|vali) /.test(ks+" ");
+  if(!g&&(map||rasta||jaun||paasMe)||g&&map){
+    const B=[BHAR,ME,KHOL,KHOJ,KAR,DE,DIKHA,POOCH,RASTA,MAP,JAUN,AUR,G("hai hain wala wale tak jagah है हैं तक google गूगल")];
+    let m=t.filter(x=>!MAP.has(x.k)&&!RASTA.has(x.k)), se="";
+    const s=m.findIndex(x=>/^(se|से)$/.test(x.w));
+    if(s>0&&(rasta||jaun)){const p=jodh(kat(m.slice(0,s),B,B));if(!/^(yahan|yaha|ghar|idhar|यहां|यहाँ|घर)?$/i.test(p))se=p;m=m.slice(s+1)}
+    else if(s===0)m=m.slice(1);
+    const jag=jodh(kat(m,B,B));
+    return {k:"naksha",kya:jag,se,rasta:rasta||jaun};
+  }
+  // khoj
+  if(g){
+    const b=kat(t.filter(x=>!hai(x.k,G("google gugal googal गूगल"),true)),[BHAR,ME,KHOJ,KHOL,KAR,DE,AUR],[ME,KHOJ,KHOL,KAR,DE,AUR,G("pata batao ye yeh बताओ")]);
+    return {k:"khoj",kya:jodh(b)};
+  }
+  if(sab(t,KHOL))return {k:"nahi-khulta"};
+  if(t.length<7&&/(tum|ap|aap)( ?h?)*.*(kya kar|kya kya)|^(madad|help|kya kar sakte)/.test(ks)||sab(t,G("madad help मदद हेल्प"))&&t.length<4)return {k:"madad"};
+  if(/(tumh?ara|apka|tera) nam|(tum|ap) kon/.test(ks))return {k:"naam"};
+  if(t.length<5&&sab(t,G("shukriya dhanyavaad dhanyavad thanks thank शुक्रिया धन्यवाद थैंक्स")))return {k:"shukriya"};
+  if(t.length<5&&sab(t,G("namaste namaskar hello hi hey pranam salaam नमस्ते नमस्कार हैलो हेलो प्रणाम सलाम")))return {k:"namaste"};
+  if(/ke bare me/.test(ks)||t.length>1&&sab(t,POOCH))return {k:"khoj",kya:jodh(kat(t,[G("zara please mujhe bhai yaar जरा मुझे भाई")],[DIKHA,DE,G("mujhe मुझे")]))||jodh(t),nahiPata:true};
+  return {k:"pata-nahi"};
+}
+
+// ---- pate: bas ye chaar jagah ----
+const E=encodeURIComponent;
+function pata(r){
+  if(r.k==="khoj")return r.kya?"https://www.google.com/search?q="+E(r.kya):"https://www.google.com/";
+  if(r.k==="gaana")return r.kya?"https://www.youtube.com/results?search_query="+E(r.kya):"https://www.youtube.com/";
+  if(r.k==="naksha")return !r.kya?"https://www.google.com/maps":r.rasta?"https://www.google.com/maps/dir/?api=1"+(r.se?"&origin="+E(r.se):"")+"&destination="+E(r.kya):"https://www.google.com/maps/search/?api=1&query="+E(r.kya);
+  if(r.k==="sandesh"&&r.kya)return "https://wa.me/"+r.no+"?text="+E(r.kya);
+  return "";
+}
+return {samjho,pata};
+})();
+</script>
+
+<script>
+"use strict";
+(function(){
+const $=id=>document.getElementById(id), S=Saathi;
+let yaadHai=true;
+const rakho=(k,v)=>{try{localStorage.setItem("saathi."+k,JSON.stringify(v))}catch(e){yaadHai=false}};
+const lao=k=>{try{const v=JSON.parse(localStorage.getItem("saathi."+k));return Array.isArray(v)?v.filter(x=>typeof x==="string").slice(0,200):[]}catch(e){return []}};
+let LISTA=lao("list"),NOTES=lao("notes");
+
+/* ---------- bolna ---------- */
+const SS=window.speechSynthesis; let bolta=true,avaaz=null,bolRaha=null;
+function avaazDhoondo(){ if(!SS)return; const v=SS.getVoices().filter(x=>/^hi([-_]|$)/i.test(x.lang)); avaaz=v.find(x=>x.localService)||v[0]||null; sach() }
+function bolDo(s){
+  if(!SS||!bolta)return; SS.cancel(); if(!avaaz)return;      // Hindi awaaz na ho to angrezi lehje mein nahi padhna
+  const u=new SpeechSynthesisUtterance(s); u.lang="hi-IN"; u.voice=avaaz; u.rate=1; bolRaha=u; SS.speak(u);
+}
+
+/* ---------- jawab: r = screen par Roman, h = bolne ke liye Hindi ---------- */
+const DINN=[["Ravivaar","रविवार"],["Somvaar","सोमवार"],["Mangalvaar","मंगलवार"],["Budhvaar","बुधवार"],["Guruvaar","गुरुवार"],["Shukravaar","शुक्रवार"],["Shanivaar","शनिवार"]];
+const MAHINA=["January","February","March","April","May","June","July","August","September","October","November","December"], MAHH=["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+const derLikho=(s,h)=>{const a=[[Math.floor(s/3600),"ghanta","ghante","घंटा","घंटे"],[Math.floor(s%3600/60),"minute","minute","मिनट","मिनट"],[s%60,"second","second","सेकंड","सेकंड"]].filter(x=>x[0]);return a.map(x=>x[0]+" "+x[h?(x[0]>1?4:3):(x[0]>1?2:1)]).join(" ")};
+const MANA={
+ mitana:["Ye main nahi karta. Main kuchh mitata nahi, aur files tak meri pahunch hi nahi hai.","ये मैं नहीं करता। मैं कुछ मिटाता नहीं, और फ़ाइलों तक मेरी पहुँच ही नहीं है।"],
+ paisa:["Ye main nahi karta. Paise ka koi kaam mere paas nahi hai.","ये मैं नहीं करता। पैसे का कोई काम मेरे पास नहीं है।"],
+ kharid:["Ye main nahi karta. Main kuchh khareed ya book nahi kar sakta.","ये मैं नहीं करता। मैं कुछ ख़रीद या बुक नहीं कर सकता।"],
+ password:["Password ya OTP mujhe mat batao. Kisi ko bhi nahi.","पासवर्ड या ओटीपी मुझे मत बताओ। किसी को भी नहीं।"],
+ computer:["Ye main nahi karta. Computer ki setting main chhoo nahi sakta.","ये मैं नहीं करता। कंप्यूटर की सेटिंग मैं छू नहीं सकता।"],
+ call:["Main call nahi kar sakta. WhatsApp ka message likh sakta hoon.","मैं कॉल नहीं कर सकता। व्हाट्सऐप का मैसेज लिख सकता हूँ।"],
+ email:["Ye main nahi karta. Main sirf WhatsApp ka message likhta hoon, bhejte tum ho.","ये मैं नहीं करता। मैं सिर्फ़ व्हाट्सऐप का मैसेज लिखता हूँ, भेजते तुम हो।"],
+ file:["Ye main nahi karta. Computer ki files tak meri pahunch nahi hai.","ये मैं नहीं करता। कंप्यूटर की फ़ाइलों तक मेरी पहुँच नहीं है।"]};
+const SUI={khoj:0,"nahi-khulta":0,naksha:1,gaana:2,sandesh:3,timer:4,"timer-band":4,alarm:4,"list-add":5,"list-padho":5,"note-add":6,"note-padho":6,hisaab:7,samay:8,tareekh:8};
+const sawaal=(r,h)=>({r,h});
+
+function karo(r){
+  const ab=new Date();
+  switch(r.k){
+  case "khoj":
+    if(!r.kya)return {r:"Google kholun?",h:"गूगल खोलूँ?",naam:"Google",dikhe:"Google ka pehla page"};
+    if(r.apna)return {r:"Mujhe sirf is computer ka samay pata hai. Ye Google par dekh lo.",h:"मुझे सिर्फ़ इस कंप्यूटर का समय पता है। ये गूगल पर देख लो।",naam:"Google",dikhe:r.kya};
+    return r.nahiPata?{r:"Iska jawab mujhe nahi pata. Google par dhoondhun?",h:"इसका जवाब मुझे नहीं पता। गूगल पर ढूँढूँ?",naam:"Google",dikhe:r.kya}
+      :{r:"Google par ye dhoondhun?",h:"गूगल पर ये ढूँढूँ? "+r.kya,naam:"Google",dikhe:r.kya};
+  case "gaana": return r.kya?{r:"YouTube par ye dhoondhun?",h:"यूट्यूब पर ये ढूँढूँ? "+r.kya,naam:"YouTube",dikhe:r.kya}:{r:"YouTube kholun?",h:"यूट्यूब खोलूँ?",naam:"YouTube",dikhe:"YouTube ka pehla page"};
+  case "naksha":
+    if(!r.kya)return {r:"Naksha kholun?",h:"नक्शा खोलूँ?",naam:"Google Maps",dikhe:"Google Maps"};
+    return r.rasta?{r:"Naksha par rasta dikhaun?",h:"नक्शे पर रास्ता दिखाऊँ? "+r.kya,naam:"Google Maps",dikhe:(r.se?r.se+" se ":"")+r.kya+" tak"}:{r:"Naksha par ye dikhaun?",h:"नक्शे पर ये दिखाऊँ? "+r.kya,naam:"Google Maps",dikhe:r.kya};
+  case "sandesh":
+    if(!r.kya)return sawaal("Kya likhna hai? Aise bolo: Ramesh ko WhatsApp karo ki main late hoon.","क्या लिखना है? ऐसे बोलो, रमेश को व्हाट्सऐप करो कि मैं लेट हूँ।");
+    return {r:"Message likh diya. "+(r.no?"Number +"+r.no+".":r.naam?r.naam+" ko WhatsApp mein tum chuno.":"Kisko, ye WhatsApp mein tum chuno.")+" Bhejoge bhi tum.",h:"मैसेज लिख दिया। "+(r.no?"":"किसको भेजना है, ये तुम चुनो। ")+"भेजोगे भी तुम।",naam:"WhatsApp",dikhe:r.kya};
+  case "timer":
+    if(r.had)return sawaal("Timer 1 second se 24 ghante tak ka lagta hai.","टाइमर एक सेकंड से चौबीस घंटे तक का लगता है।");
+    if(r.s==null)return sawaal("Kitni der ka? Aise bolo: 10 minute ka timer.","कितनी देर का? ऐसे बोलो, दस मिनट का टाइमर।");
+    timerShuru(r.s); return {r:derLikho(r.s)+" ka timer chalu. Ye page khula rakhna.",h:derLikho(r.s,1)+" का टाइमर चालू। ये पेज खुला रखना।"};
+  case "timer-band": {const tha=!!timer;timerBand();return tha?{r:"Timer rok diya.",h:"टाइमर रोक दिया।"}:{r:"Koi timer chal hi nahi raha.",h:"कोई टाइमर चल ही नहीं रहा।"}}
+  case "alarm": return sawaal("Ghadi dekh kar bajne wala alarm main nahi laga sakta. Timer laga sakta hoon, jaise 20 minute.","घड़ी देखकर बजने वाला अलार्म मैं नहीं लगा सकता। टाइमर लगा सकता हूँ, जैसे बीस मिनट।");
+  case "list-add": {
+    if(!r.cheez.length)return sawaal("List mein kya likhun?","लिस्ट में क्या लिखूँ?");
+    if(LISTA.length+r.cheez.length>100)return {r:"List mein 100 cheezein ho gayi. Pehle kuchh kaato.",h:"लिस्ट भर गई है। पहले कुछ काटो।"};
+    const nai=r.cheez.filter(c=>!LISTA.some(x=>x.toLowerCase()===c.toLowerCase())), thi=r.cheez.length-nai.length;
+    LISTA.push(...nai);rakho("list",LISTA);purze();
+    return nai.length?{r:"List mein likh diya: "+nai.join(", ")+"."+(thi?" Baaki pehle se thi.":""),h:"लिस्ट में लिख दिया। "+nai.join(", ")}:{r:"Ye list mein pehle se hai.",h:"ये लिस्ट में पहले से है।"}}
+  case "list-padho": return LISTA.length?{r:"List mein "+LISTA.length+": "+LISTA.join(", ")+".",h:"लिस्ट में है, "+LISTA.join(", ")}:{r:"List khaali hai.",h:"लिस्ट ख़ाली है।"};
+  case "note-add":
+    if(!r.kya)return sawaal("Note mein kya likhun?","नोट में क्या लिखूँ?");
+    if(NOTES.length>99)return {r:"100 note ho gaye. Pehle kuchh kaato.",h:"सौ नोट हो गए। पहले कुछ काटो।"};
+    NOTES.push(r.kya);rakho("notes",NOTES);purze();
+    return r.y?{r:"Note likh liya. Par khud yaad nahi dilaunga, uske liye timer bolo.",h:"नोट लिख लिया। पर ख़ुद याद नहीं दिलाऊँगा, उसके लिए टाइमर बोलो।"}:{r:"Note likh liya.",h:"नोट लिख लिया।"};
+  case "note-padho": return NOTES.length?{r:NOTES.length+" note: "+NOTES.join(". ")+".",h:NOTES.join("। ")}:{r:"Koi note nahi hai.",h:"कोई नोट नहीं है।"};
+  case "hisaab":
+    if(r.zero)return {r:"Zero se bhaag nahi hota.",h:"ज़ीरो से भाग नहीं होता।"};
+    if(r.ulajh)return sawaal("Ye hisaab ulajh gaya. Ek ek karke bolo.","ये हिसाब उलझ गया। एक एक करके बोलो।");
+    if(r.bada)return {r:"Ye number mere liye bahut bada hai.",h:"ये नंबर मेरे लिए बहुत बड़ा है।"};
+    {const v=r.v.toLocaleString("en-IN",{maximumFractionDigits:4}),pura=+r.v.toFixed(4)===r.v;return {r:r.likha+(pura?" = ":" ≈ ")+v,h:(pura?"जवाब है ":"जवाब है क़रीब ")+v.replace("-","माइनस ")}}
+  case "samay": {const H=ab.getHours(),M=ab.getMinutes(),b=H%12||12,p=H<4?["raat","रात"]:H<12?["subah","सुबह"]:H<16?["dopahar","दोपहर"]:H<20?["shaam","शाम"]:["raat","रात"];
+    return {r:"Abhi "+p[0]+" ke "+b+":"+String(M).padStart(2,"0")+" hue hain.",h:"अभी "+p[1]+" के "+b+(M?" बजकर "+M+" मिनट हुए हैं।":" बजे हैं।")}}
+  case "tareekh": {const d=new Date(ab.getFullYear(),ab.getMonth(),ab.getDate()+r.fark),k={"0":["Aaj","आज"],"1":["Kal","कल"],"-1":["Kal","कल"],"2":["Parson","परसों"],"-2":["Parson","परसों"]}[r.fark],e=r.fark<0?["tha","था"]:["hai","है"];
+    return {r:k[0]+" "+DINN[d.getDay()][0]+", "+d.getDate()+" "+MAHINA[d.getMonth()]+" "+d.getFullYear()+" "+e[0]+".",h:k[1]+" "+DINN[d.getDay()][1]+", "+d.getDate()+" "+MAHH[d.getMonth()]+" "+e[1]+"।"}}
+  case "mana": return {mana:true,r:r.list?"Main kuchh mitata nahi. List mein us cheez ke saamne × tum dabao.":MANA[r.kyun][0],h:r.list?"मैं कुछ मिटाता नहीं। लिस्ट में उस चीज़ के सामने काटा तुम दबाओ।":MANA[r.kyun][1]};
+  case "nahi-khulta": return sawaal("Main sirf Google, Maps, YouTube aur WhatsApp khol sakta hoon.","मैं सिर्फ़ गूगल, मैप्स, यूट्यूब और व्हाट्सऐप खोल सकता हूँ।");
+  case "madad": return sawaal("Dhoondhna, rasta, gaana, WhatsApp message, timer, list, note, hisaab, samay. Neeche misaal dabao.","ढूँढना, रास्ता, गाना, व्हाट्सऐप मैसेज, टाइमर, लिस्ट, नोट, हिसाब और समय। नीचे मिसाल दबाओ।");
+  case "naam": return {r:"Mera naam Hindi Saathi hai. Main is page ka chhota sa program hoon.",h:"मेरा नाम हिंदी साथी है। मैं इस पेज का छोटा सा प्रोग्राम हूँ।"};
+  case "namaste": return {r:"Namaste! Bolo, kya karna hai?",h:"नमस्ते! बोलो, क्या करना है?"};
+  case "shukriya": return {r:"Khush raho!",h:"ख़ुश रहो!"};
+  case "khaali": return null;
+  default: return {r:"Ye mujhe samajh nahi aaya. Doosre shabdon mein bolo, ya neeche ki misaal dekho.",h:"ये मुझे समझ नहीं आया। दूसरे शब्दों में बोलो।"};
+  }
+}
+function chalao(vaakya,bola){
+  const r=S.samjho(vaakya), j=karo(r); if(!j){haal("Kuchh suna nahi. Phir se bolo.");return}
+  $("suna-t").textContent=bola?"Maine suna":"Tumne likha"; $("suna").textContent=vaakya.trim().slice(0,300); $("jawab").textContent=j.r;
+  const u=S.pata(r); $("natija").className="parcha"+(j.mana?" mana":""); $("natija").hidden=false;
+  $("khulega").hidden=$("kaam").hidden=!u;
+  if(u){$("kh-t").textContent=j.naam+(r.k==="sandesh"?" mein ye likha jaayega":" mein ye khulega");$("kh-kya").textContent=j.dikhe;$("pata").textContent="Nayi tab: "+u.split("?")[0].replace(/^https:\/\//,"").replace(/\/$/,"");$("kholo").href=u;$("kholo").textContent=j.naam+" kholo";$("kholo").focus({preventScroll:true})}
+  else $("kholo").removeAttribute("href");
+  const l=document.querySelectorAll(".patti span"); l.forEach((x,i)=>x.classList.toggle("yahan",i===SUI[r.k]));
+  if(r.k in SUI)$("sui").style.left=(SUI[r.k]+.5)*100/9+"%";
+  haal(u?"Dekh lo, sahi ho to button dabao.":"Aur kuchh?"); bolDo(j.h);
+  $("natija").scrollIntoView({block:"nearest"});
+}
+const haal=s=>{$("haal").textContent=s};
+
+/* ---------- timer ---------- */
+let timer=null,ktx=null,majdoor=null;
+try{const b=URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),250)"]));majdoor=new Worker(b);majdoor.onmessage=tik;majdoor.onerror=()=>{majdoor=null;setInterval(tik,250)}}catch(e){setInterval(tik,250)}
+function timerShuru(s){ timer={khatam:Date.now()+s*1000,s,baja:false}; try{ktx=ktx||new AudioContext();ktx.resume()}catch(e){} $("p-timer").hidden=false;$("p-timer").classList.remove("baja");$("t-naam").textContent="Timer: "+derLikho(s);tik() }
+function timerBand(){ timer=null;$("p-timer").hidden=true;document.title="Hindi Saathi" }
+function ghanti(){ if(!ktx)return; for(let i=0;i<3;i++){const o=ktx.createOscillator(),g=ktx.createGain(),t=ktx.currentTime+i*.35;o.frequency.value=880;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ktx.destination);o.start(t);o.stop(t+.3)} }
+function tik(){
+  if(!timer)return; const b=Math.ceil((timer.khatam-Date.now())/1000);
+  if(b>0){const H=Math.floor(b/3600),M=Math.floor(b%3600/60),x=(H?H+":"+String(M).padStart(2,"0"):M)+":"+String(b%60).padStart(2,"0");if($("ghadi").textContent!==x){$("ghadi").textContent=x;document.title=x+" · Hindi Saathi"}$("t-band").textContent="Timer roko";return}
+  if(timer.baja)return; timer.baja=true; $("ghadi").textContent="Ho gaya!";$("t-band").textContent="Theek hai";$("p-timer").classList.add("baja");document.title="Samay ho gaya!";
+  ghanti(); setTimeout(()=>bolDo(derLikho(timer?timer.s:0,1)+" हो गए!"),1100);
+}
+$("t-band").onclick=timerBand;
+
+/* ---------- list, notes ---------- */
+function purze(){
+  for(const [id,a,k] of [["list",LISTA,"list"],["notes",NOTES,"notes"]]){
+    const u=$(id);u.textContent="";$(id+"-0").hidden=!!a.length;
+    a.forEach((x,i)=>{const li=document.createElement("li"),s=document.createElement("span"),b=document.createElement("button");s.textContent=x;b.textContent="×";b.setAttribute("aria-label","Kaato: "+x);b.onclick=()=>{a.splice(i,1);rakho(k,a);purze()};li.append(s,b);u.append(li)});
+  }
+  if(!yaadHai)haal("Ye browser yaad nahi rakh raha: page band karoge to list aur note chale jayenge.");
+}
+
+/* ---------- sunna ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition; let sun=null;
+const FILE=location.protocol==="file:";
+const GALTI={
+ "not-allowed":FILE?"Mic ki ijazat nahi mili. File se khole page par mic aksar nahi chalta: page ko https link se kholo. Tab tak yahan likho.":"Mic ki ijazat nahi mili. Address ke paas wale nishaan se mic ko Allow karo, ya yahan likho.",
+ "service-not-allowed":"Is browser ne bolna samajhne se mana kar diya. Chrome mein kholo, ya yahan likho.",
+ "network":"Bolna samajhne wali seva tak nahi pahunche. Internet dekho, Chrome mein kholo, ya yahan likho.",
+ "audio-capture":"Mic nahi mila. Mic lagao, ya yahan likho.",
+ "language-not-supported":"Ye browser Hindi bolna nahi samajhta. Chrome mein kholo, ya yahan likho.",
+ "no-speech":"Kuchh sunai nahi diya. Button dabao aur phir se bolo."};
+function micRuk(){ $("mic").classList.remove("sun");$("mic-likha").textContent="Bolo";sun=null }
+function micShuru(){
+  if(SS)SS.cancel();
+  const r=new SR(); sun=r; r.lang="hi-IN"; r.interimResults=true; r.maxAlternatives=1; r.continuous=false;
+  let pakka="",kachcha="",g="";
+  r.onstart=()=>haal("Sun raha hoon...");
+  r.onresult=e=>{pakka="";kachcha="";for(const x of e.results)(x.isFinal?pakka+=x[0].transcript:kachcha+=x[0].transcript);haal(pakka||kachcha)};
+  r.onerror=e=>{g=e.error};
+  r.onend=()=>{ if(sun!==r)return; micRuk(); const s=(pakka||kachcha).trim();
+    if(s){chalao(s,true)} else haal(g==="aborted"?"Theek hai, ruk gaya.":GALTI[g]||(g?"Mic mein gadbad: "+g+". Yahan likho.":GALTI["no-speech"])) };
+  $("mic").classList.add("sun");$("mic-likha").textContent="Bas";haal("Mic ki ijazat maange to Allow dabao.");
+  try{r.start()}catch(e){micRuk();haal("Mic shuru nahi hua. Yahan likho.")}
+}
+$("mic").onclick=()=>{if(!sun){micShuru();return}const r=sun;try{r.stop()}catch(e){}setTimeout(()=>{if(sun===r){micRuk();try{r.abort()}catch(e){}haal("Ruk gaya. Phir se bolo, ya yahan likho.")}},1500)};
+$("likho").onsubmit=e=>{e.preventDefault();const s=$("dabba").value;if(!s.trim()){haal("Pehle kuchh likho.");return}if(sun){const r=sun;micRuk();r.abort()}$("dabba").value="";chalao(s,false)};
+$("rehne").onclick=()=>{$("khulega").hidden=$("kaam").hidden=true;$("kholo").removeAttribute("href");$("jawab").textContent="Theek hai, nahi khola.";haal("Aur kuchh?");if(SS)SS.cancel()};
+$("awaaz").onclick=()=>{bolta=!bolta;$("awaaz").textContent=bolta?"Awaaz chalu":"Awaaz band";$("awaaz").setAttribute("aria-pressed",bolta);if(!bolta&&SS)SS.cancel()};
+function sach(){
+  const a=[];
+  if(SR)a.push("Bologe to awaaz browser banane wale ke server tak ja sakti hai (Chrome mein Google), wahin se shabd bante hain. Likhoge to likha hua isi page mein rehta hai, jab tak tum kholne wala button na dabao.");
+  if(!SS||!avaaz)a.push("Is computer mein Hindi awaaz nahi mili, isliye jawab sirf likha aayega.");
+  else if(!avaaz.localService)a.push("Jawab ki awaaz bhi internet se aati hai.");
+  $("sach").textContent=a.join(" ");
+}
+["Aaj kaun sa din hai","10 minute ka timer lagao","List mein doodh, anda aur bread likho","1200 ka 18 percent kitna hota hai","Ramesh ko WhatsApp karo ki main 10 minute late hoon","Jaipur ka rasta dikhao","YouTube par purane gaane chalao","Google par gulab jamun ki recipe dhoondho","Note likho kal bijli ka bill bharna hai"]
+ .forEach(m=>{const b=document.createElement("button");b.textContent=m;b.onclick=()=>chalao(m,false);$("misaal").append(b)});
+if(SS){avaazDhoondo();SS.onvoiceschanged=avaazDhoondo} sach(); purze();
+if(SR)haal(FILE?"Button dabao aur bolo. Mic na chale to likho: file se khole page par mic aksar band rehta hai.":"Button dabao aur Hindi mein bolo.");
+else{$("mic").disabled=true;haal("Is browser mein bolna nahi chalta. Chrome mein kholo, ya yahan likho.")}
+})();
+</script>
+</body>
+</html>
