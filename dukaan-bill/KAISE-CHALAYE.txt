@@ -1,0 +1,41 @@
+DUKAAN KA BILL: KAISE CHALAYE
+=============================
+
+Kya hai: ek file (index.html) jo browser mein bill banati hai. Cheez, kitna, daam,
+chhoot, kul. Bill photo, PDF ya WhatsApp text ban jata hai.
+YE SAADA BILL / ESTIMATE HAI, GST INVOICE NAHI. Tax ka hisaab ye nahi karti.
+GST wala bill chahiye to apne accountant se poocho.
+
+CHALANA
+Computer: index.html par do baar click.
+Android:  Files app mein zip kholo, index.html dabao, Chrome chuno.
+          "HTML Viewer" chunoge to app nahi chalegi.
+          File phone mein hi hai, to internet band ho tab bhi khulni chahiye.
+iPhone:   file se nahi chalti, sirf preview dikhta hai. Online link Safari mein
+          kholo. Page khulne ke baad bill banane mein internet nahi lagta, par
+          page dobara kholne ke liye lagta hai.
+          Safari mein 7 din istemaal ke dauraan ye page na chhuo to wo dukaan ka
+          naam bhool sakta hai. Phir se likh dena.
+
+BILL BANANA
+1. Upar "Apni dukaan ka naam" dabao, naam aur number likho. Agli baar yaad rahega.
+2. Cheez ka naam, kitna, ek ka daam. "+ Agli cheez" se agli line. 100 tak.
+   gram likhna ho to dhyan: kitna x daam hota hai. 250 gram, daam kilo ka hai
+   to 0.25 kg likho.
+3. Chhoot rupaye ya percent mein.
+4. "Bill banao" dabao.
+
+BHEJNA
+"Photo bhejo" / "PDF bhejo": phone ki share list khulti hai, WhatsApp chuno.
+"Photo save karo" dikhe: us browser se seedha nahi jati. Save karo, phir
+WhatsApp mein photo lagao.
+"WhatsApp text": bill likha hua WhatsApp mein khulta hai. Iske liye internet chahiye.
+Lambi list ho to photo ya PDF bhejo.
+
+DHYAN
+- Page ek waqt mein ek hi bill yaad rakhta hai. "Naya bill" dabane se pehle bhej do.
+- Dukaan ka naam, number aur bill sirf isi browser mein rehte hain. Browser ka data
+  saaf karoge to mit jayenge. Kisi aur ka phone ho to "Phone se sab mitao" dabao.
+- Bill kahin upload nahi hota. Bahar tabhi jata hai jab tum bhejte ho.
+
+AI Bana Dega

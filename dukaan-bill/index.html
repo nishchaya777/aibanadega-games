@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Ye line browser ko rokti hai: page internet se kuch laa ya bhej nahi sakta. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; form-action 'none'; base-uri 'none'">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#F3D94E">
+<title>Dukaan ka bill</title>
+<style>
+:root{--peela:#F3D94E;--parcha:#FFF9DC;--syahi:#1B2370;--lal:#C4231F;--gulaabi:#F6B7C4;--rekha:rgba(27,35,112,.24)}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--peela);color:var(--syahi);font:500 17px/1.4 "Avenir Next","Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;
+  padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(116px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--lal);outline-offset:2px}
+.kaam{max-width:620px;margin:0 auto}
+
+/* bill ki kitaab ka panna */
+.panna{background:var(--parcha);position:relative;padding:30px 16px 20px;box-shadow:0 2px 0 rgba(27,35,112,.35),5px 9px 0 var(--gulaabi),5px 11px 0 rgba(27,35,112,.35)}
+.panna::before{content:"";position:absolute;left:0;right:0;top:12px;height:7px;
+  background:radial-gradient(circle,var(--peela) 3px,transparent 3.6px) 0 0/15px 7px repeat-x}
+.sir{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.dukaan{text-align:left;padding:2px 0;min-width:0;flex:1}
+.dukaan b{display:block;font-size:27px;line-height:1.12;font-weight:800;letter-spacing:-.01em;overflow-wrap:anywhere}
+.dukaan span{display:block;font-size:15px;overflow-wrap:anywhere}
+.dukaan u{font-size:14px;text-underline-offset:3px}
+.number{color:var(--lal);font:700 25px/1 "Courier New",monospace;white-space:nowrap;text-align:right;padding-top:5px}
+.number small{display:block;color:var(--syahi);font:500 14px/1.3 "Avenir Next","Segoe UI",Roboto,sans-serif;margin-top:5px}
+.kaccha{border-block:1.5px solid var(--syahi);margin:14px 0 4px;padding:5px 0;font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+
+label{display:block;font-size:14px;font-weight:600}
+input,select{width:100%;height:46px;border:0;border-bottom:1.5px solid var(--syahi);background:transparent;border-radius:0;padding:0 2px;font-size:18px;font-weight:600}
+input::placeholder{color:rgba(27,35,112,.62);font-weight:500}
+input[aria-invalid=true]{border-bottom:3px solid var(--lal);background:rgba(246,183,196,.42)}
+.grahak{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin:12px 0 6px}
+
+.cheez{border-bottom:1px solid var(--rekha);padding:10px 0 12px}
+.cheez .upar{display:flex;gap:8px;align-items:center}
+.ginti{font:700 15px/1 "Courier New",monospace;width:22px;flex:none}
+.hatao{width:44px;height:44px;flex:none;font-size:25px;line-height:1;color:var(--lal)}
+.neeche{display:grid;grid-template-columns:.8fr 1fr 1.15fr 1.3fr;gap:10px;padding-left:30px;align-items:end}
+.neeche output{height:46px;display:flex;align-items:center;justify-content:flex-end;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.galti{color:var(--lal);font-size:15px;font-weight:700;padding:7px 0 0 30px}
+.jodo{width:100%;min-height:52px;margin-top:12px;border:2px dashed var(--syahi);font-weight:700}
+.hisaab{margin-top:18px;margin-left:auto;max-width:390px}
+.hisaab p{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:36px;font-variant-numeric:tabular-nums}
+.chhoot{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.kism{display:flex;border:1.5px solid var(--syahi)}
+.kism button{width:46px;height:42px;font-weight:800}
+.kism button[aria-pressed=true]{background:var(--syahi);color:var(--parcha)}
+.kul{border-top:3px double var(--syahi);margin-top:8px;padding-top:8px;font-weight:800}
+.kul span:last-child{font-size:clamp(24px,8vw,34px);letter-spacing:-.02em}
+.hisaab .galti{padding:6px 0;display:block;min-height:0}
+.saaf{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:22px}
+.saaf button{min-height:44px;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.sach{margin:26px 6px 0;font-size:15px}
+.sach p+p{margin-top:8px}
+
+.patti{position:fixed;left:0;right:0;bottom:0;background:var(--syahi);color:var(--parcha);padding:12px max(14px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.patti div{max-width:620px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.patti output{font-size:clamp(19px,6.4vw,26px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bada{background:var(--peela);color:var(--syahi);min-height:54px;padding:0 24px;font-weight:800;font-size:19px;white-space:nowrap}
+.bada:active,.jodo:active{transform:translateY(2px)}
+
+dialog{border:0;padding:0;margin:auto;width:min(560px,100%);max-width:100%;max-height:100%;color:var(--syahi);background:var(--parcha)}
+dialog::backdrop{background:rgba(16,20,66,.72)}
+.andar{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.andar h2{font-size:23px;line-height:1.2;font-weight:800;padding-right:50px}
+.band{position:absolute;right:6px;top:8px;width:48px;height:48px;font-size:30px;line-height:1}
+.andar label{margin-top:14px}
+.andar .bada{width:100%;margin-top:18px;background:var(--syahi);color:var(--parcha)}
+#tasveer{background:var(--gulaabi);margin:14px -16px;padding:14px;max-height:46vh;overflow:auto}
+#tasveer img{display:block;width:100%;max-width:360px;margin:0 auto 10px;-webkit-touch-callout:default}
+.bhejo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bhejo button{min-height:54px;font-weight:800;border:2px solid var(--syahi)}
+.bhejo button:disabled{opacity:.5}
+.bhejo .pehla{background:var(--syahi);color:var(--parcha);grid-column:1/-1;font-size:19px}
+#khabar{min-height:24px;margin-top:12px;font-weight:600;font-size:16px}
+#band-hai{max-width:620px;margin:0 auto 16px;background:var(--parcha);border:3px solid var(--lal);padding:16px}
+@media(max-width:350px){.neeche{grid-template-columns:1fr 1fr}.grahak{grid-template-columns:1fr}}
+@media(min-width:760px){body{padding-top:34px}.panna{padding:36px 30px 26px}}
+</style>
+</head>
+<body>
+<div id="band-hai"><b>App abhi chali nahi hai.</b>
+<p>iPhone par file ka sirf preview khulta hai, usme app nahi chalti: Safari mein online link kholo. Android par file ko Chrome se kholo, "HTML Viewer" se nahi.</p></div>
+
+<main class="kaam" id="app" hidden>
+ <section class="panna" aria-label="Bill">
+  <div class="sir">
+   <button class="dukaan" id="dukaan-btn"><b id="d-naam"></b><span id="d-aur"></span><u id="d-badlo"></u></button>
+   <div class="number"><span id="b-no"></span><small id="b-din"></small></div>
+  </div>
+  <div class="kaccha"><span>Saada bill / estimate</span><span>GST invoice nahi</span></div>
+  <div class="grahak">
+   <label>Grahak ka naam<input id="g-naam" maxlength="60" autocomplete="off" placeholder="chaho to"></label>
+   <label>WhatsApp no.<input id="g-phone" inputmode="tel" maxlength="20" autocomplete="off" placeholder="chaho to"></label>
+  </div>
+  <p class="galti" id="g-galti" style="padding-left:0" hidden></p>
+  <div id="list"></div>
+  <button class="jodo" id="jodo">+ Agli cheez</button>
+  <div class="hisaab">
+   <p><span>Jod</span><span id="jod"></span></p>
+   <div class="chhoot"><label for="chhoot">Chhoot</label><input id="chhoot" inputmode="decimal" maxlength="14" autocomplete="off" placeholder="0">
+    <div class="kism" role="group" aria-label="Chhoot kaise"><button id="k-rs" aria-label="Rupaye mein">₹</button><button id="k-pc" aria-label="Percent mein">%</button></div></div>
+   <p class="galti" id="c-galti" hidden></p>
+   <p class="kul"><span>Kul</span><span id="kul"></span></p>
+  </div>
+  <div class="saaf"><button id="naya">Naya bill</button><button id="mitao">Phone se sab mitao</button></div>
+ </section>
+ <div class="sach">
+  <p><b>Ye saada bill hai, GST invoice nahi.</b> Ye app tax ka hisaab nahi karti. GST wala bill chahiye to apne accountant se poocho.</p>
+  <p>Dukaan ka naam, number aur ye bill sirf isi phone ke browser mein rehte hain. Bill tabhi bahar jaata hai jab tum use bhejte ho.</p>
+  <p id="yaad"></p>
+ </div>
+</main>
+<div class="patti" id="patti" hidden><div><output id="kul2"></output><button class="bada" id="banao">Bill banao</button></div></div>
+
+<dialog id="d-dukaan" aria-labelledby="h1"><div class="andar">
+ <button class="band" data-band aria-label="Band karo">×</button><h2 id="h1">Apni dukaan likho</h2><p>Ek baar likho, agli baar apne aap aayega.</p>
+ <label>Dukaan ka naam<input id="i-naam" maxlength="60" autocomplete="off"></label>
+ <label>Phone number<input id="i-phone" inputmode="tel" maxlength="20" autocomplete="off"></label>
+ <label>Pata (chaho to)<input id="i-pata" maxlength="90" autocomplete="off"></label>
+ <p class="galti" id="i-galti" style="padding-left:0" hidden></p>
+ <button class="bada" id="i-save">Yaad rakho</button></div></dialog>
+
+<dialog id="d-bill" aria-labelledby="h2"><div class="andar">
+ <button class="band" data-band aria-label="Band karo">×</button><h2 id="h2">Bill taiyaar</h2>
+ <div id="tasveer"></div>
+ <div class="bhejo"><button class="pehla" id="b-photo"></button><button id="b-pdf"></button><button id="b-wa">WhatsApp text</button><button id="b-copy" style="grid-column:1/-1">Text copy karo</button></div>
+ <p id="khabar" role="status"></p></div></dialog>
+
+<script>
+"use strict";
+(function(){
+const $=id=>document.getElementById(id), HAD=100;
+const IKAI=["nag","kg","gram","litre","metre","darjan","packet"];
+let yaadHai=true;
+const rakho=(k,v)=>{try{localStorage.setItem("bill."+k,JSON.stringify(v))}catch(e){yaadHai=false}};
+const lao=(k,d)=>{try{const v=JSON.parse(localStorage.getItem("bill."+k));return v==null?d:v}catch(e){return d}};
+
+/* ---------- paisa: poore ank mein, BigInt se. Dashamlav wali galti nahi hoti ---------- */
+// "1,250.50" -> 125050n (jagah=2). Galat likha ho to null. Hindi ank bhi chalte hain.
+function ank(s,jagah,poore){
+  s=String(s).trim().replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966).replace(/^(₹|rs\.?)\s*/i,"");
+  if(s.includes(",")&&!/^\d{1,3}(,\d{2,3})*(\.\d*)?$/.test(s))return null;
+  s=s.replace(/,/g,"");
+  const m=/^(\d*)(?:\.(\d*))?$/.exec(s);
+  if(!m||!(m[1]||m[2])||(m[2]||"").length>jagah||m[1].replace(/^0+/,"").length>poore)return null;
+  return BigInt((m[1]||"0")+(m[2]||"").padEnd(jagah,"0"));
+}
+const aadha=(a,b)=>(a*2n+b)/(b*2n);                       // aadha paisa upar
+function rupaye(p){
+  let r=(p/100n).toString(), q=(p%100n).toString().padStart(2,"0"), t=r.slice(-3); r=r.slice(0,-3);
+  while(r){t=r.slice(-2)+","+t;r=r.slice(0,-2)}
+  return "₹"+t+"."+q;
+}
+const saafMatra=q=>{const t=(q%1000n).toString().padStart(3,"0").replace(/0+$/,"");return (q/1000n)+(t?"."+t:"")};
+function phone(s){                                           // khaali "", galat null, sahi "91XXXXXXXXXX"
+  s=s.replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966).trim(); if(!s)return "";
+  if(!/^\+?[\d\s()-]+$/.test(s))return null;
+  const d=s.replace(/\D/g,"");
+  if(s[0]==="+"&&!d.startsWith("91"))return d.length>7&&d.length<16?d:null;
+  const m=/^(?:91|0)?([6-9]\d{9})$/.exec(d); return m?"91"+m[1]:null;
+}
+
+/* ---------- haal ---------- */
+const khaali=()=>({n:"",q:"1",u:"nag",r:""});
+let dukaan=lao("dukaan",{naam:"",phone:"",pata:""});
+const nayaBill=no=>({no,din:new Date().toISOString(),g:"",gp:"",c:"",ck:"rs",list:[khaali()]});
+let bill=lao("bill",null);
+const likha=(o,k,d)=>typeof(o&&o[k])==="string"?o[k]:d;          // yaad kharab ho to bhi page khule
+dukaan={naam:likha(dukaan,"naam",""),phone:likha(dukaan,"phone",""),pata:likha(dukaan,"pata","")};
+{const b=bill||{},n=nayaBill(b.no>0&&Number.isInteger(b.no)?b.no:1);
+ for(const k of ["din","g","gp","c","ck"])n[k]=likha(b,k,n[k]);
+ if(Array.isArray(b.list)&&b.list.length)n.list=b.list.slice(0,HAD).map(x=>({n:likha(x,"n",""),q:likha(x,"q","1"),u:IKAI.includes(x&&x.u)?x.u:"nag",r:likha(x,"r","")}));
+ bill=n}
+
+function hisaab(){
+  let jod=0n,galat=0; const cheezein=[];
+  const rows=bill.list.map(x=>{
+    const n=x.n.trim(), khaaliHai=!n&&!x.r.trim();
+    if(khaaliHai)return {khaali:true};
+    const q=ank(x.q,3,5), r=ank(x.r,2,7); let g="",kahan="";
+    if(!n){g="Cheez ka naam likho";kahan="n"}
+    else if(q===null||q===0n){g=q===0n?"Kitna? 0 nahi chalega":"Kitna: sirf number, jaise 2 ya 0.5";kahan="q"}
+    else if(r===null){g=x.r.trim()?"Daam: sirf number, jaise 45 ya 45.50":"Ek ka daam likho";kahan="r"}
+    if(g){galat++;return {g,kahan}}
+    const t=aadha(q*r,1000n); jod+=t; cheezein.push({n,q:saafMatra(q),u:x.u,r,t}); return {t};
+  });
+  let c=0n,cg=""; const cs=bill.c.trim();
+  if(cs){const v=ank(cs,2,bill.ck==="pc"?3:9);
+    if(v===null)cg="Chhoot: sirf number likho";
+    else if(bill.ck==="pc"){if(v>10000n)cg="Chhoot 100% se zyada nahi ho sakti";else c=aadha(jod*v,10000n)}
+    else if(v>jod)cg="Chhoot jod se zyada hai";else c=v}
+  const gp=phone(bill.gp);
+  return {rows,cheezein,jod,c,cg,kul:jod-c,galat,gp};
+}
+
+/* ---------- screen ---------- */
+const el=(t,a,...k)=>{const e=document.createElement(t);for(const i in a)i in e&&i!=="list"?e[i]=a[i]:e.setAttribute(i,a[i]);e.append(...k);return e};
+function din(d){d=new Date(d);return isNaN(d)?"":[d.getDate(),d.getMonth()+1].map(x=>String(x).padStart(2,"0")).join("/")+"/"+d.getFullYear()}
+function dikhaoDukaan(){
+  $("d-naam").textContent=dukaan.naam||"Apni dukaan ka naam";
+  $("d-aur").textContent=[dukaan.phone,dukaan.pata].filter(Boolean).join(", ");
+  $("d-badlo").textContent=dukaan.naam?"Badlo":"Yahan dabao, ek baar likho";
+}
+function banaoList(){
+  const L=$("list");L.textContent="";
+  bill.list.forEach((x,i)=>{
+    const khaana=(k,a)=>el("input",Object.assign({value:x[k],autocomplete:"off",oninput:e=>{x[k]=e.target.value;badla()},
+      onkeydown:e=>{if(e.key==="Enter"){e.preventDefault();const s=[...L.querySelectorAll("input")],n=s[s.indexOf(e.target)+1];n?n.focus():jodo()}}},a));
+    const u=el("select",{onchange:e=>{x.u=e.target.value;badla()}},...IKAI.map(v=>el("option",{value:v,textContent:v})));u.value=IKAI.includes(x.u)?x.u:"nag";
+    const n=khaana("n",{maxLength:80,placeholder:"Cheez ka naam","aria-label":"Cheez "+(i+1)+" ka naam"});
+    const q=khaana("q",{maxLength:10,inputMode:"decimal"}), r=khaana("r",{maxLength:14,inputMode:"decimal",placeholder:"0"});
+    const o=el("output",{}), g=el("p",{className:"galti",hidden:true});
+    const row=el("div",{className:"cheez"},
+      el("div",{className:"upar"},el("span",{className:"ginti",textContent:i+1}),n,
+        el("button",{className:"hatao",textContent:"×","aria-label":"Cheez "+(i+1)+" hatao",onclick:()=>{bill.list.splice(i,1);if(!bill.list.length)bill.list.push(khaali());banaoList();badla()}})),
+      el("div",{className:"neeche"},el("label",{},"Kitna",q),el("label",{},"Ikai",u),el("label",{},"Daam",r),o),g);
+    row._={n,q,r,o,g}; L.append(row);
+  });
+}
+let dikhao=false;                                            // galti pehle "Bill banao" ke baad, ya galat number turant
+function badla(){
+  const h=hisaab();let ruka=!!h.cg;
+  [...$("list").children].forEach((row,i)=>{
+    const a=h.rows[i],_=row._; _.o.textContent=a.t!=null?rupaye(a.t):"";
+    const adhoora=a.kahan==="n"||(a.kahan==="r"&&!bill.list[i].r.trim())||(a.kahan==="q"&&!bill.list[i].q.trim());
+    const bol=a.g&&(dikhao||!adhoora);if(bol)ruka=true;
+    for(const k of "nqr")_[k].setAttribute("aria-invalid",!!(bol&&a.kahan===k));
+    _.g.hidden=!bol;_.g.textContent=bol?a.g:"";
+  });
+  $("jod").textContent=rupaye(h.jod);$("kul").textContent=$("kul2").textContent=ruka?"₹ --":rupaye(h.kul);   // galti ho to adhoora jod mat dikhao
+  $("c-galti").hidden=!h.cg;$("c-galti").textContent=h.cg;$("chhoot").setAttribute("aria-invalid",!!h.cg);
+  const gg=h.gp===null&&(dikhao||bill.gp.trim().length>9);
+  $("g-galti").hidden=!gg;$("g-galti").textContent=gg?"Grahak ka number galat hai: 10 ank, 6 se 9 se shuru":"";$("g-phone").setAttribute("aria-invalid",gg);
+  $("k-rs").setAttribute("aria-pressed",bill.ck==="rs");$("k-pc").setAttribute("aria-pressed",bill.ck==="pc");
+  rakho("bill",bill);
+  $("yaad").textContent=yaadHai?"":"Is browser mein yaad rakhna band hai (private tab?). Page band karoge to likha hua mit jayega.";
+  return h;
+}
+function sab(){
+  dikhaoDukaan();$("b-no").textContent="No. "+String(bill.no).padStart(3,"0");$("b-din").textContent=din(bill.din);
+  $("g-naam").value=bill.g;$("g-phone").value=bill.gp;$("chhoot").value=bill.c;banaoList();badla();
+}
+function jodo(){
+  if(bill.list.length>=HAD){alert("Ek bill mein "+HAD+" cheezein. Baaki ke liye naya bill banao.");return}
+  bill.list.push(khaali());banaoList();badla();$("list").lastChild._.n.focus();
+}
+$("jodo").onclick=jodo;
+$("g-naam").oninput=e=>{bill.g=e.target.value;badla()};
+$("g-phone").oninput=e=>{bill.gp=e.target.value;badla()};
+$("chhoot").oninput=e=>{bill.c=e.target.value;badla()};
+$("k-rs").onclick=()=>{bill.ck="rs";badla()};$("k-pc").onclick=()=>{bill.ck="pc";badla()};
+$("naya").onclick=()=>{const h=hisaab();if((h.cheezein.length||h.galat)&&!confirm("Naya bill shuru karein? Ye wala bill app se hat jayega. Bhejna ho to pehle bhej do."))return;
+  bill=nayaBill(h.cheezein.length?bill.no+1:bill.no);dikhao=false;sab();scrollTo(0,0)};
+$("mitao").onclick=()=>{if(!confirm("Dukaan ka naam, number aur ye bill, sab is phone se mit jayega. Pakka?"))return;
+  try{localStorage.removeItem("bill.bill");localStorage.removeItem("bill.dukaan")}catch(e){}
+  dukaan={naam:"",phone:"",pata:""};bill=nayaBill(1);dikhao=false;sab()};
+
+/* ---------- dukaan ---------- */
+const khol=d=>d.showModal?d.showModal():d.setAttribute("open",""), bandKaro=d=>d.close?d.close():d.removeAttribute("open");
+document.querySelectorAll("[data-band]").forEach(b=>b.onclick=()=>bandKaro(b.closest("dialog")));
+let phir=null;
+function kholDukaan(){$("i-naam").value=dukaan.naam;$("i-phone").value=dukaan.phone;$("i-pata").value=dukaan.pata;$("i-galti").hidden=true;khol($("d-dukaan"))}
+for(const i of ["i-naam","i-phone"])$(i).oninput=()=>{$("i-galti").hidden=true};
+$("dukaan-btn").onclick=()=>{phir=null;kholDukaan()};
+$("i-save").onclick=()=>{
+  const n=$("i-naam").value.trim(),p=$("i-phone").value.trim();
+  const g=!n?"Dukaan ka naam likho":phone(p)===null?"Number galat hai: 10 ank, 6 se 9 se shuru":"";
+  $("i-galti").hidden=!g;$("i-galti").textContent=g; if(g)return;
+  dukaan={naam:n,phone:p,pata:$("i-pata").value.trim()};rakho("dukaan",dukaan);dikhaoDukaan();badla();bandKaro($("d-dukaan"));
+  if(phir){const f=phir;phir=null;f()}
+};
+
+/* ---------- bill ki tasveer ---------- */
+const W=1080,M=64,FONT='"Avenir Next","Segoe UI",Roboto,"Noto Sans Devanagari","Kohinoor Devanagari",sans-serif';
+const tukde=s=>window.Intl&&Intl.Segmenter?[...new Intl.Segmenter("hi",{granularity:"grapheme"}).segment(s)].map(x=>x.segment):Array.from(s);
+function todo(c,s,w){                                        // lambi line ko todna
+  const out=[];let l="";
+  for(let shabd of s.split(/\s+/)){
+    if(c.measureText(l?l+" "+shabd:shabd).width<=w){l=l?l+" "+shabd:shabd;continue}
+    if(l)out.push(l);l="";
+    for(const t of tukde(shabd)){if(c.measureText(l+t).width>w){out.push(l);l=t}else l+=t}
+  }
+  if(l)out.push(l);return out;
+}
+function tasveerein(h){
+  const naap=document.createElement("canvas").getContext("2d"), f=(w,s)=>w+" "+s+"px "+FONT;
+  naap.font=f(700,36); const rows=h.cheezein.map(x=>{const l=todo(naap,x.n,550);return {...x,l,h:l.length*46+62}});
+  naap.font=f(800,64); const naam=todo(naap,dukaan.naam,700);
+  naap.font=f(500,32); const pata=dukaan.pata?todo(naap,dukaan.pata,700):[], gr=bill.g.trim()?todo(naap,"Grahak: "+bill.g.trim(),900):[];
+  const sirH=Math.max(92+naam.length*72+(dukaan.phone?44:0)+pata.length*42,200)+92+gr.length*44+64, antH=330;
+  const panne=[[]];let y=sirH;
+  for(const r of rows){if(y+r.h>2500){panne.push([]);y=250}panne[panne.length-1].push(r);y+=r.h}
+  let no=0;
+  return panne.map((p,pi)=>{
+    const aakhri=pi===panne.length-1, H=(pi?250:sirH)+p.reduce((a,r)=>a+r.h,0)+(aakhri?antH:110);
+    const cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
+    const likho=(s,x,y,ft,rang,al)=>{c.font=ft;c.fillStyle=rang||"#1B2370";c.textAlign=al||"left";c.fillText(s,x,y)};
+    const rekha=(y,w,al)=>{c.globalAlpha=al||1;c.fillStyle="#1B2370";c.fillRect(M,y,W-2*M,w);c.globalAlpha=1};
+    c.fillStyle="#FFF9DC";c.fillRect(0,0,W,H);c.fillStyle="#F3D94E";c.fillRect(0,0,W,30);
+    const no3="No. "+String(bill.no).padStart(3,"0");let y;
+    if(!pi){
+      y=92;naam.forEach(l=>{y+=60;likho(l,M,y,f(800,64));y+=12});
+      if(dukaan.phone){y+=40;likho("Phone: "+dukaan.phone,M,y,f(600,32));y+=4}
+      pata.forEach(l=>{y+=38;likho(l,M,y,f(500,32));y+=4});
+      likho(no3,W-M,140,'700 46px "Courier New",monospace',"#C4231F","right");likho(din(bill.din),W-M,186,f(500,30),0,"right");
+      y=Math.max(y,200)+24;rekha(y,3);likho("Saada bill / estimate",M,y+44,f(700,30));likho("GST invoice nahi",W-M,y+44,f(700,30),0,"right");y+=62;rekha(y,3);y+=6;
+      gr.forEach(l=>{y+=40;likho(l,M,y,f(600,32));y+=4});y=sirH;
+    }else{likho(dukaan.naam.length>32?tukde(dukaan.naam).slice(0,31).join("")+"…":dukaan.naam,M,110,f(800,42));likho(no3,W-M,110,'700 40px "Courier New",monospace',"#C4231F","right");
+      likho("Panna "+(pi+1)+" / "+panne.length,M,164,f(500,30));y=250}
+    likho("Cheez",M,y-14,f(600,28));likho("Rakam",W-M,y-14,f(600,28),0,"right");rekha(y,2);
+    p.forEach(r=>{no++;likho(no+".",M,y+52,f(700,32));r.l.forEach((l,i)=>likho(l,M+84,y+52+i*46,f(700,36)));
+      likho(rupaye(r.t),W-M,y+52,f(800,36),0,"right");
+      likho(r.q+" "+r.u+"  ×  "+rupaye(r.r),M+84,y+52+r.l.length*46-6,f(500,30));y+=r.h;rekha(y,1.5,.3)});
+    if(aakhri){
+      y+=54;likho("Jod",M+420,y,f(600,34));likho(rupaye(h.jod),W-M,y,f(700,34),0,"right");
+      if(h.c){y+=50;likho("Chhoot"+(bill.ck==="pc"?" ("+pcLikho()+"%)":""),M+420,y,f(600,34));likho("- "+rupaye(h.c),W-M,y,f(700,34),0,"right")}
+      y+=26;c.fillStyle="#1B2370";c.fillRect(M,y,W-2*M,108);
+      likho("Kul",M+28,y+72,f(800,46),"#FFF9DC");let s=60;const k=rupaye(h.kul);c.font=f(800,s);while(c.measureText(k).width>760)c.font=f(800,--s);
+      likho(k,W-M-28,y+75,f(800,s),"#F3D94E","right");
+      likho("Dhanyavaad! Phir aana.",W/2,H-36,f(500,28),0,"center");
+    }else likho("Aage agle panne par",W-M,H-40,f(600,30),0,"right");
+    return cv;
+  });
+}
+const pcLikho=()=>{const v=ank(bill.c,2,3),t=(v%100n).toString().padStart(2,"0").replace(/0+$/,"");return v/100n+(t?"."+t:"")};
+const blob=(cv,t,q)=>new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("tasveer")),t,q));
+async function pdf(cvs){                                     // har panna ek JPEG, seedha PDF mein
+  const enc=new TextEncoder(),bits=[],jagah=[];let L=0;
+  const daalo=x=>{if(typeof x==="string")x=enc.encode(x);bits.push(x);L+=x.length};
+  const obj=(n,s)=>{jagah[n]=L;daalo(n+" 0 obj\n"+s)};
+  daalo("%PDF-1.4\n");const N=cvs.length;
+  obj(1,"<</Type/Catalog/Pages 2 0 R>>\nendobj\n");obj(2,"<</Type/Pages/Count "+N+"/Kids["+cvs.map((_,i)=>3+i*3+" 0 R").join(" ")+"]>>\nendobj\n");
+  for(let i=0;i<N;i++){
+    const cv=cvs[i],a=3+i*3,w=595,h=Math.round(cv.height*595/cv.width),j=new Uint8Array(await(await blob(cv,"image/jpeg",.9)).arrayBuffer()),s="q "+w+" 0 0 "+h+" 0 0 cm /I Do Q";
+    obj(a,"<</Type/Page/Parent 2 0 R/MediaBox[0 0 "+w+" "+h+"]/Resources<</XObject<</I "+(a+2)+" 0 R>>>>/Contents "+(a+1)+" 0 R>>\nendobj\n");
+    obj(a+1,"<</Length "+s.length+">>\nstream\n"+s+"\nendstream\nendobj\n");
+    obj(a+2,"<</Type/XObject/Subtype/Image/Width "+cv.width+"/Height "+cv.height+"/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length "+j.length+">>\nstream\n");daalo(j);daalo("\nendstream\nendobj\n");
+  }
+  const x=L,n=3+N*3;daalo("xref\n0 "+n+"\n0000000000 65535 f \n"+jagah.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<</Size "+n+"/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF\n");
+  return new Blob(bits,{type:"application/pdf"});
+}
+function likhawat(h){                                        // WhatsApp ka text. * _ ~ ` hatao, warna akshar mote-tirchhe ho jaate hain
+  const s=t=>t.replace(/[*_~`]/g," ").replace(/\s+/g," ").trim();
+  return ["*"+s(dukaan.naam)+"*",dukaan.phone?"Phone: "+dukaan.phone:null,dukaan.pata?s(dukaan.pata):null,"Bill No. "+String(bill.no).padStart(3,"0")+", "+din(bill.din),bill.g.trim()?"Grahak: "+s(bill.g):null,"",
+    ...h.cheezein.map((x,i)=>(i+1)+". "+s(x.n)+"\n   "+x.q+" "+x.u+" x "+rupaye(x.r)+" = "+rupaye(x.t)),"",
+    h.c?"Jod: "+rupaye(h.jod):null,h.c?"Chhoot: - "+rupaye(h.c):null,"*Kul: "+rupaye(h.kul)+"*","","Saada bill / estimate, GST invoice nahi"].filter(x=>x!==null).join("\n");
+}
+
+/* ---------- bhejna ---------- */
+let taiyaar=null,pate=[];
+const khabar=s=>$("khabar").textContent=s;
+const bhejSakte=f=>{try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:f}))}catch(e){return false}};
+$("banao").onclick=async function kaam(){
+  dikhao=true;const h=badla();
+  const g=document.querySelector("#app [aria-invalid=true]");
+  if(h.galat||h.cg||h.gp===null){g&&(g.focus(),g.scrollIntoView({block:"center"}));return}
+  if(!h.cheezein.length){const n=$("list").firstChild._;n.g.hidden=false;n.g.textContent="Pehle ek cheez likho";n.n.setAttribute("aria-invalid",true);n.n.focus();return}
+  if(!dukaan.naam){phir=()=>$("banao").click();kholDukaan();return}
+  taiyaar=null;pate.forEach(u=>URL.revokeObjectURL(u));pate=[];$("tasveer").textContent="";khabar("Ban raha hai...");khol($("d-bill"));
+  $("b-photo").textContent="Photo ban rahi hai...";$("b-pdf").textContent="PDF";const chup=v=>document.querySelectorAll(".bhejo button").forEach(b=>b.disabled=v);chup(true);
+  try{
+    const cvs=tasveerein(h),naam="Bill-"+String(bill.no).padStart(3,"0");
+    const ph=[];for(let i=0;i<cvs.length;i++)ph.push(new File([await blob(cvs[i],"image/png")],naam+(cvs.length>1?"-"+(i+1):"")+".png",{type:"image/png"}));
+    const pd=[new File([await pdf(cvs)],naam+".pdf",{type:"application/pdf"})];
+    ph.forEach((p,i)=>{const u=URL.createObjectURL(p);pate.push(u);$("tasveer").append(el("img",{src:u,alt:"Bill ka panna "+(i+1)}))});
+    taiyaar={h,ph,pd,text:likhawat(h)};
+    $("b-photo").textContent=bhejSakte(ph)?"Photo bhejo":"Photo save karo";$("b-pdf").textContent=bhejSakte(pd)?"PDF bhejo":"PDF save karo";
+    khabar(ph.length>1?ph.length+" panne bane. PDF mein sab ek hi file mein hain.":bhejSakte(ph)?"":"Is browser se seedha photo nahi jaati. Save karo, phir WhatsApp mein lagao.");
+  }catch(e){khabar("Photo nahi ban paayi. Text copy karke bhejo.");taiyaar={h,ph:[],pd:[],text:likhawat(h)};$("b-photo").textContent="Photo nahi bani"}
+  chup(false);
+};
+function save(files){files.forEach((f,i)=>setTimeout(()=>{const u=URL.createObjectURL(f),a=el("a",{href:u,download:f.name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)},i*400));
+  khabar("Save karne ko bola: "+files.map(f=>f.name).join(", ")+". Downloads mein dekho. Na mile to upar photo ko dabaye rakho.")}
+async function bhej(files){
+  if(!taiyaar||!files.length)return;
+  if(!bhejSakte(files))return save(files);
+  try{await navigator.share({files});khabar("")}catch(e){if(e.name==="AbortError")khabar("Bheja nahi gaya.");else save(files)}
+}
+$("b-photo").onclick=()=>taiyaar&&bhej(taiyaar.ph);$("b-pdf").onclick=()=>taiyaar&&bhej(taiyaar.pd);
+$("b-wa").onclick=()=>{if(!taiyaar)return;
+  const u="https://wa.me/"+(taiyaar.h.gp||"")+"?text="+encodeURIComponent(taiyaar.text);
+  if(u.length>7000){khabar("List lambi hai, text link mein nahi aayegi. Photo bhejo, ya text copy karo.");return}
+  if(!window.open(u,"_blank","noopener"))khabar("WhatsApp khul raha hai. Na khule to text copy karke chat mein chipkao.")};
+$("b-copy").onclick=async()=>{if(!taiyaar)return;
+  try{await navigator.clipboard.writeText(taiyaar.text);khabar("Text copy ho gaya. WhatsApp mein chipkao.")}
+  catch(e){const t=el("textarea",{value:taiyaar.text,readOnly:true});$("khabar").after(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}t.remove();khabar(ok?"Text copy ho gaya. WhatsApp mein chipkao.":"Copy nahi hua. Photo bhejo.")}};
+
+$("band-hai").hidden=true;$("app").hidden=$("patti").hidden=false;sab();
+})();
+</script>
+</body>
+</html>
